@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono&family=Outfit:wght@400;500;600;700&display=swap');
+
+:root {
+  color: #eee9df;
+  background: #171613;
+  font-family: Outfit, system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button { font: inherit; }
+
+.app-shell { min-height: 100vh; background: radial-gradient(circle at 20% 5%, #3b352d, transparent 35rem), #171613; }
+.topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1.25rem, 6vw, 5rem); border-bottom: 1px solid #312e29; }
+.brand { color: #f6f1e9; text-decoration: none; font-size: 1.35rem; font-weight: 700; letter-spacing: -.06em; }
+.brand span { color: #c99f57; }
+.mode { color: #a59c8e; font-size: .9rem; }
+.game-layout { max-width: 1240px; margin: 0 auto; padding: clamp(1.5rem, 5vw, 4.5rem); display: grid; grid-template-columns: minmax(280px, 720px) minmax(290px, 360px); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.board-column { width: min(100%, 720px); }
+.player-label { display: flex; align-items: center; gap: .55rem; margin: .65rem 0; color: #d9d3c9; font-weight: 600; }
+.clock { margin-left: auto; color: #958c80; font-family: 'DM Mono', monospace; font-size: .85rem; }
+.piece-dot { width: 1rem; height: 1rem; display: inline-block; border-radius: 50%; }
+.piece-dot.black { background: #282522; border: 1px solid #59524a; }
+.piece-dot.white { background: #ede8dd; border: 1px solid #cfc7ba; }
+.chessboard { width: 100%; aspect-ratio: 1; box-shadow: 0 22px 60px #0008, 0 0 0 1px #5b5145; border-radius: 3px; overflow: hidden; }
+.game-panel { min-height: 520px; background: #24211d; border: 1px solid #3b362f; border-radius: 10px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px #0003; }
+.panel-header { padding: 1.5rem; display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid #3b362f; }
+.eyebrow { margin: 0 0 .3rem; color: #b9a27a; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+h1 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+.icon-button { width: 2.4rem; height: 2.4rem; border: 1px solid #4b443a; border-radius: 6px; color: #e9e2d8; background: #312d27; cursor: pointer; font-size: 1.2rem; }
+.move-list { list-style: none; padding: .75rem 1.5rem; margin: 0; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: .2rem 1rem; flex: 1; overflow: auto; font-family: 'DM Mono', monospace; font-size: .84rem; }
+.move-list li { min-height: 2rem; display: flex; gap: .6rem; align-items: center; color: #e2dbd0; }
+.move-list li span { color: #898175; font-size: .72rem; }
+.move-list .empty-moves { grid-column: span 2; color: #8c8376; font-family: Outfit, sans-serif; }
+.panel-actions { padding: 1.25rem; display: flex; gap: .75rem; border-top: 1px solid #3b362f; }
+.primary-button, .secondary-button { border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; padding: .7rem .9rem; }
+.primary-button { background: #c99f57; color: #211b12; flex: 1; }
+.secondary-button { background: #373129; color: #e2dbd0; border: 1px solid #4b443a; }
+.primary-button:hover { background: #ddb66c; }
+.secondary-button:hover, .icon-button:hover { background: #443d34; }
+
+@media (max-width: 850px) { .game-layout { grid-template-columns: 1fr; padding: 1.5rem; } .board-column { justify-self: center; } .game-panel { min-height: 300px; } }
