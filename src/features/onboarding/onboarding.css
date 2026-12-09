@@ -1,0 +1,75 @@
+.onboarding-wrap {
+  max-width: 620px;
+  margin: var(--space-8) auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.onboarding-pitch h1 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-2xl);
+  letter-spacing: -0.02em;
+}
+
+.pitch-lines {
+  margin: 0;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.onboarding-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-bottom: var(--space-2);
+}
+
+.site-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.site-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  min-height: 64px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  cursor: pointer;
+  text-align: left;
+}
+
+.site-option.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-subtle);
+}
+
+.site-option:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.site-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+@media (max-width: 480px) {
+  .site-picker {
+    grid-template-columns: 1fr;
+  }
+}
