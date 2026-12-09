@@ -1,75 +1,76 @@
-import { Chess } from 'chess.js'
-import { useCallback, useMemo, useState } from 'react'
-import { ChessBoard } from './ChessBoard'
+import { useCallback, useEffect, useState } from 'react'
+import { PlayPage } from './pages/PlayPage'
+import { StatsPage } from './pages/StatsPage'
 
-type Orientation = 'white' | 'black'
+type AppRoute = '/play' | '/stats'
 
-const initialFen = new Chess().fen()
+function parseRoute(pathname: string): AppRoute {
+  if (pathname === '/stats' || pathname.startsWith('/stats/')) {
+    return '/stats'
+  }
+  return '/play'
+}
 
 export function App() {
-  const [fen, setFen] = useState(initialFen)
-  const [orientation, setOrientation] = useState<Orientation>('white')
-  const [moves, setMoves] = useState<string[]>([])
+  const [route, setRoute] = useState<AppRoute>(() => parseRoute(window.location.pathname))
 
-  const game = useMemo(() => new Chess(fen), [fen])
-  const status = game.isCheckmate()
-    ? `Checkmate — ${game.turn() === 'w' ? 'Black' : 'White'} wins`
-    : game.isDraw()
-      ? 'Draw'
-      : `${game.turn() === 'w' ? 'White' : 'Black'} to move${game.inCheck() ? ' — check' : ''}`
-
-  const makeMove = useCallback((from: string, to: string) => {
-    const next = new Chess(fen)
-    try {
-      const move = next.move({ from, to, promotion: 'q' })
-      setFen(next.fen())
-      setMoves((current) => [...current, move.san])
-      return true
-    } catch {
-      return false
+  useEffect(() => {
+    const handlePopState = () => {
+      setRoute(parseRoute(window.location.pathname))
     }
-  }, [fen])
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
-  function resetGame() {
-    setFen(initialFen)
-    setMoves([])
-  }
+  const navigate = useCallback((nextRoute: AppRoute) => {
+    if (window.location.pathname !== nextRoute) {
+      window.history.pushState(null, '', nextRoute)
+    }
+    setRoute(nextRoute)
+  }, [])
 
   return (
     <main className="app-shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="Chess Engine home">chess<span>engine</span></a>
-        <span className="mode">Local game</span>
+        <a
+          className="brand"
+          href="/play"
+          aria-label="Play Yourself home"
+          onClick={(event) => {
+            event.preventDefault()
+            navigate('/play')
+          }}
+        >
+          play<span>yourself</span>
+        </a>
+
+        <nav className="topnav" aria-label="Primary navigation">
+          <a
+            href="/play"
+            className={`nav-link${route === '/play' ? ' is-active' : ''}`}
+            aria-current={route === '/play' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('/play')
+            }}
+          >
+            Play
+          </a>
+          <a
+            href="/stats"
+            className={`nav-link${route === '/stats' ? ' is-active' : ''}`}
+            aria-current={route === '/stats' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              navigate('/stats')
+            }}
+          >
+            Stats
+          </a>
+        </nav>
       </header>
 
-      <section className="game-layout" aria-label="Chess game">
-        <div className="board-column">
-          <div className="player-label"><span className="piece-dot black" />Black <span className="clock">∞</span></div>
-          <ChessBoard fen={fen} orientation={orientation} onMove={makeMove} />
-          <div className="player-label"><span className="piece-dot white" />White <span className="clock">∞</span></div>
-        </div>
-
-        <aside className="game-panel">
-          <div className="panel-header">
-            <div>
-              <p className="eyebrow">Engine playground</p>
-              <h1>{status}</h1>
-            </div>
-            <button className="icon-button" onClick={() => setOrientation((side) => side === 'white' ? 'black' : 'white')} aria-label="Flip board">↻</button>
-          </div>
-
-          <ol className="move-list" aria-label="Move history">
-            {moves.length === 0 ? <li className="empty-moves">Make the first move.</li> : moves.map((move, index) => (
-              <li key={`${move}-${index}`}><span>{Math.floor(index / 2) + 1}{index % 2 === 0 ? '.' : '…'}</span>{move}</li>
-            ))}
-          </ol>
-
-          <div className="panel-actions">
-            <button className="primary-button" onClick={resetGame}>New game</button>
-            <button className="secondary-button" onClick={() => setOrientation((side) => side === 'white' ? 'black' : 'white')}>Flip board</button>
-          </div>
-        </aside>
-      </section>
+      {route === '/stats' ? <StatsPage onGoToPlay={() => navigate('/play')} /> : <PlayPage />}
     </main>
   )
 }
