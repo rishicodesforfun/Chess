@@ -1,13 +1,40 @@
-import type { OpponentMoveResponse, PromotionPiece } from '../types'
+import type {
+  CloneJobStatus,
+  DrawOfferResponse,
+  ExportedClonePayload,
+  OpponentMoveRequest,
+  OpponentMoveResponse,
+  PlayerStatsResponse,
+  SitePlatform,
+  VersionsResponse,
+} from '../types'
+import {
+  MOCK_STATS,
+  MOCK_VERSIONS,
+  getMockDrawOffer,
+  getMockJobStatus,
+  getMockOpponentMove,
+} from './mocks'
 
 const DEFAULT_API_URL = 'http://localhost:8000'
+const DEFAULT_TIMEOUT_MS = 10_000
+
+export type ApiErrorCode =
+  | 'NETWORK_ERROR'
+  | 'TIMEOUT'
+  | 'USER_NOT_FOUND'
+  | 'RATE_LIMITED'
+  | 'INVALID_RESPONSE'
+  | 'SERVER_ERROR'
 
 export class ApiError extends Error {
+  readonly code: ApiErrorCode
   readonly status?: number
 
-  constructor(message: string, status?: number) {
+  constructor(message: string, code: ApiErrorCode, status?: number) {
     super(message)
     this.name = 'ApiError'
+    this.code = code
     this.status = status
   }
 }
@@ -21,80 +48,198 @@ export function getApiBaseUrl(): string {
   return raw.replace(/\/+$/, '')
 }
 
-function isPromotionPiece(value: unknown): value is PromotionPiece {
-  return value === 'q' || value === 'r' || value === 'b' || value === 'n'
+export function isMockModeEnabled(): boolean {
+  return import.meta.env.VITE_USE_MOCKS === 'true'
 }
 
-function parseErrorMessage(payload: unknown, fallback: string): string {
+function extractDetail(payload: unknown): string | null {
   if (typeof payload === 'object' && payload !== null) {
     const record = payload as Record<string, unknown>
-    if (typeof record.detail === 'string' && record.detail.trim()) return record.detail
-    if (typeof record.error === 'string' && record.error.trim()) return record.error
-    if (typeof record.message === 'string' && record.message.trim()) return record.message
+    if (typeof record.detail === 'string' && record.detail.trim()) return record.detail.trim()
+    if (typeof record.error === 'string' && record.error.trim()) return record.error.trim()
+    if (typeof record.message === 'string' && record.message.trim()) return record.message.trim()
   }
-  return fallback
+  return null
 }
 
-export async function getOpponentMove(
-  fen: string,
-  signal?: AbortSignal,
-): Promise<OpponentMoveResponse> {
+function mapHttpError(status: number, detail: string | null): ApiError {
+  if (status === 404) {
+    return new ApiError(
+      detail ?? 'Player or resource was not found on the backend.',
+      'USER_NOT_FOUND',
+      status,
+    )
+  }
+  if (status === 429) {
+    return new ApiError(
+      detail ?? 'Rate limit reached. Please wait a moment and try again.',
+      'RATE_LIMITED',
+      status,
+    )
+  }
+  return new ApiError(detail ?? `Backend returned HTTP ${status}.`, 'SERVER_ERROR', status)
+}
+
+async function requestJson<T>(
+  path: string,
+  init: RequestInit = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<T> {
   const baseUrl = getApiBaseUrl()
-  const url = `${baseUrl}/move`
+  const controller = new AbortController()
+  const externalSignal = init.signal
+
+  const onExternalAbort = () => controller.abort()
+  if (externalSignal) {
+    if (externalSignal.aborted) controller.abort()
+    else externalSignal.addEventListener('abort', onExternalAbort, { once: true })
+  }
+
+  let timedOut = false
+  const timer = window.setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
 
   let response: Response
   try {
-    response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fen }),
-      signal,
+    response = await fetch(`${baseUrl}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        ...init.headers,
+      },
     })
   } catch (error) {
+    window.clearTimeout(timer)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
+
+    if (timedOut) {
+      throw new ApiError('Request timed out waiting for the local backend.', 'TIMEOUT')
+    }
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error
     }
     throw new ApiError(
-      `Backend is not reachable at ${baseUrl}. Start the FastAPI server or switch to Local mode.`,
+      `Cannot reach the local backend at ${baseUrl}. Make sure the FastAPI server is running.`,
+      'NETWORK_ERROR',
     )
   }
+
+  window.clearTimeout(timer)
+  externalSignal?.removeEventListener('abort', onExternalAbort)
 
   let payload: unknown
   try {
     payload = await response.json()
   } catch {
     if (!response.ok) {
-      throw new ApiError(`Backend returned HTTP ${response.status}`, response.status)
+      throw mapHttpError(response.status, null)
     }
-    throw new ApiError('Backend returned an invalid JSON response.', response.status)
-  }
-
-  if (!response.ok) {
     throw new ApiError(
-      parseErrorMessage(payload, `Backend returned HTTP ${response.status}`),
+      'Backend returned an invalid JSON response.',
+      'INVALID_RESPONSE',
       response.status,
     )
   }
 
-  if (typeof payload !== 'object' || payload === null) {
-    throw new ApiError('Backend returned an unexpected response shape.', response.status)
+  if (!response.ok) {
+    throw mapHttpError(response.status, extractDetail(payload))
   }
 
-  const record = payload as Record<string, unknown>
-  const moveStr = typeof record.move === 'string' ? record.move.trim() : ''
-  const fromStr = typeof record.from === 'string' ? record.from.trim() : undefined
-  const toStr = typeof record.to === 'string' ? record.to.trim() : undefined
+  return payload as T
+}
 
-  if (!moveStr && !(fromStr && toStr)) {
-    throw new ApiError('Backend response did not include a move.', response.status)
+export async function getOpponentMove(
+  req: OpponentMoveRequest,
+  signal?: AbortSignal,
+): Promise<OpponentMoveResponse> {
+  if (isMockModeEnabled()) {
+    return getMockOpponentMove(req.fen)
   }
+  const data = await requestJson<OpponentMoveResponse>(
+    '/move',
+    { method: 'POST', body: JSON.stringify(req), signal },
+    15_000,
+  )
+  if (!data || (typeof data.move !== 'string' && !(data.from && data.to))) {
+    throw new ApiError('Backend response did not include a legal move.', 'INVALID_RESPONSE')
+  }
+  return data
+}
 
-  return {
-    move:
-      moveStr || `${fromStr}${toStr}${isPromotionPiece(record.promotion) ? record.promotion : ''}`,
-    from: fromStr,
-    to: toStr,
-    promotion: isPromotionPiece(record.promotion) ? record.promotion : undefined,
-    fen: typeof record.fen === 'string' ? record.fen : undefined,
+export async function offerDrawToClone(fen: string, username?: string): Promise<DrawOfferResponse> {
+  if (isMockModeEnabled()) {
+    return getMockDrawOffer()
   }
+  return requestJson<DrawOfferResponse>('/draw-offer', {
+    method: 'POST',
+    body: JSON.stringify({ fen, username }),
+  })
+}
+
+export async function startCloneJob(
+  username: string,
+  platform: SitePlatform,
+): Promise<CloneJobStatus> {
+  if (isMockModeEnabled()) {
+    return getMockJobStatus(username, 0)
+  }
+  return requestJson<CloneJobStatus>('/clone', {
+    method: 'POST',
+    body: JSON.stringify({ username, platform }),
+  })
+}
+
+export async function getCloneStatus(username: string, mockStep = 3): Promise<CloneJobStatus> {
+  if (isMockModeEnabled()) {
+    return getMockJobStatus(username, mockStep)
+  }
+  return requestJson<CloneJobStatus>(`/clone/status?username=${encodeURIComponent(username)}`)
+}
+
+export async function cancelCloneJob(username: string): Promise<void> {
+  if (isMockModeEnabled()) return
+  await requestJson<{ ok: boolean }>(`/clone/cancel`, {
+    method: 'POST',
+    body: JSON.stringify({ username }),
+  })
+}
+
+export async function getPlayerStats(username: string): Promise<PlayerStatsResponse> {
+  if (isMockModeEnabled()) {
+    return { ...MOCK_STATS, username }
+  }
+  return requestJson<PlayerStatsResponse>(`/stats/${encodeURIComponent(username)}`)
+}
+
+export async function getCloneVersions(username: string): Promise<VersionsResponse> {
+  if (isMockModeEnabled()) {
+    return { ...MOCK_VERSIONS, username }
+  }
+  return requestJson<VersionsResponse>(`/versions/${encodeURIComponent(username)}`)
+}
+
+export async function clearCachedGames(username: string): Promise<void> {
+  if (isMockModeEnabled()) return
+  await requestJson<{ ok: boolean }>(`/data/cache/${encodeURIComponent(username)}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function deleteClone(username: string, version?: string): Promise<void> {
+  if (isMockModeEnabled()) return
+  const query = version ? `?version=${encodeURIComponent(version)}` : ''
+  await requestJson<{ ok: boolean }>(`/models/${encodeURIComponent(username)}${query}`, {
+    method: 'DELETE',
+  })
+}
+
+export async function importClonePayload(payload: ExportedClonePayload): Promise<void> {
+  if (isMockModeEnabled()) return
+  await requestJson<{ ok: boolean }>('/models/import', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }
