@@ -1,4 +1,13 @@
 export const copy = {
+  mirror: {
+    openingMoment: 'Your openings', openingHeadline: 'Some openings stay with you.', noOpeningHeadline: 'No opening stands above your average.',
+    noOpeningDetail: 'An opening needs at least 10 games before we compare it. Inspect your table to see the available samples.',
+    inspectOpenings: 'Inspect my openings', clockMoment: 'Time and mistakes', clockHeadline: 'The clock is an opponent, too.',
+    inspectLosses: 'Inspect these losses', patternMoment: 'Your repeating mistakes', noPatternHeadline: 'Your next pattern is still taking shape.',
+    noPatternDetail: 'No repeated mistakes are available yet. Check the patterns table or return after more games have been analysed.',
+    inspectPositions: 'Inspect these positions', inspectPatterns: 'Inspect my patterns', drillsSoon: 'Position practice: Soon ? after Day 10.',
+    fromYourGames: 'From your games', story: 'Story', table: 'Table', view: 'Insights view',
+  },
   home: 'Home',
   play: 'Play',
   stats: 'Insights',

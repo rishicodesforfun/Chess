@@ -35,7 +35,7 @@ export function OpeningsTable({ openings, overallLossRate }: OpeningsTableProps)
   }
 
   return (
-    <div className="card">
+    <div className="tool-section">
       <div
         style={{
           display: 'flex',
@@ -90,18 +90,18 @@ export function OpeningsTable({ openings, overallLossRate }: OpeningsTableProps)
               <tr>
                 <th>{copy.OpeningsTable.opening}</th>
                 <th>{copy.OpeningsTable.colour2}</th>
-                <th>
+                <th aria-sort={sortBy === 'games' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" className="sort-btn" onClick={() => toggleSort('games')}>
                     {copy.OpeningsTable.games2}{sortBy === 'games' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </button>
                 </th>
                 <th>{copy.OpeningsTable.wDL}</th>
-                <th>
+                <th aria-sort={sortBy === 'lossRate' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button type="button" className="sort-btn" onClick={() => toggleSort('lossRate')}>
                     {copy.OpeningsTable.loss}{sortBy === 'lossRate' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </button>
                 </th>
-                <th>
+                <th aria-sort={sortBy === 'lossDelta' ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none'}>
                   <button
                     type="button"
                     className="sort-btn"

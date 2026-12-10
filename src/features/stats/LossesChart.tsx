@@ -7,13 +7,13 @@ interface LossesChartProps {
 
 export function LossesChart({ losses }: LossesChartProps) {
   const rows = [
-    { id: 'resignation', label: copy.LossesChart.resignation, count: losses.resignation, color: 'var(--accent)' },
-    { id: 'checkmate', label: copy.LossesChart.checkmate, count: losses.checkmate, color: 'var(--status-danger)' },
+    { id: 'resignation', label: copy.LossesChart.resignation, count: losses.resignation, color: 'var(--text-primary)' },
+    { id: 'checkmate', label: copy.LossesChart.checkmate, count: losses.checkmate, color: 'var(--border-strong)' },
     {
       id: 'time',
       label: copy.LossesChart.timeForfeit,
       count: losses.timeForfeit,
-      color: 'var(--status-warning)',
+      color: 'var(--text-secondary)',
       note: copy.LossesChart.finePosBadPos(losses.timeForfeitFinePosition, losses.timeForfeitBadPosition),
     },
     { id: 'other', label: copy.LossesChart.other, count: losses.other, color: 'var(--text-muted)' },
@@ -22,7 +22,7 @@ export function LossesChart({ losses }: LossesChartProps) {
   const total = rows.reduce((sum, item) => sum + item.count, 0)
 
   return (
-    <div className="card">
+    <div className="tool-section">
       <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>{copy.LossesChart.howYouLose}</h2>
       {total === 0 ? (
         <p style={{ margin: 0, color: 'var(--text-muted)' }}>{copy.LossesChart.noLossRecordsAvailableYet}</p>

@@ -1,8 +1,8 @@
 import { DialogNavigation } from '../../components/ConfirmDialog'
 import { routes } from '../../config/routes'
 import { copy } from '../../content/copy'
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { getPlayerStats } from '../../api/client'
 import { MiniBoard } from '../../components/MiniBoard'
 import { useActiveUser } from '../../state/ActiveUserContext'
@@ -10,9 +10,16 @@ import type { BlunderExample, PlayerStatsResponse } from '../../types'
 import { LossesChart } from './LossesChart'
 import { OpeningsTable } from './OpeningsTable'
 import './stats.css'
+const InsightsStory = lazy(() => import('./InsightsStory').then(m => ({ default: m.InsightsStory })))
 
 export function StatsPage() {
   const { username } = useActiveUser()
+  const location = useLocation()
+  const [search, setSearch] = useSearchParams()
+  const story = search.get('view') === 'story' || (search.get('view') !== 'table' && location.pathname === routes.stats.path)
+  useEffect(() => {
+    if (!story && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.()
+  }, [story, location.hash])
   const [result, setResult] = useState<{
     username: string
     reloadKey: number
@@ -53,20 +60,26 @@ export function StatsPage() {
 
   if (!username) {
     return (
-      <section className="card" style={{ maxWidth: '540px', margin: 'var(--space-8) auto' }}>
+      <section className="empty-state" style={{ maxWidth: '540px', margin: 'var(--space-8) auto' }}>
         <h1 style={{ marginTop: 0 }}>{copy.StatsPage.noPlayerSelected}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
-          {copy.StatsPage.importYourLichessGamesFirstToSee}</p>
+          {copy.StatsPage.importYourLichessGamesFirstToSee}
+        </p>
         <Link to={routes.home.path} className="btn btn-primary">
-          {copy.StatsPage.goToOnboarding}</Link>
+          {copy.StatsPage.goToOnboarding}
+        </Link>
       </section>
     )
   }
 
   if (loading) {
     return (
-      <section className="card" aria-busy="true">
-        <p style={{ margin: 0 }}>{copy.StatsPage.loadingStatsFor}{username}{copy.StatsPage.text}</p>
+      <section className="empty-state" aria-busy="true"><h1>Insights</h1>
+        <p style={{ margin: 0 }}>
+          {copy.StatsPage.loadingStatsFor}
+          {username}
+          {copy.StatsPage.text}
+        </p>
       </section>
     )
   }
@@ -83,7 +96,8 @@ export function StatsPage() {
             setReloadKey((k) => k + 1)
           }}
         >
-          {copy.StatsPage.retry}</button>
+          {copy.StatsPage.retry}
+        </button>
       </section>
     )
   }
@@ -93,9 +107,12 @@ export function StatsPage() {
       <section className="card">
         <h1 style={{ marginTop: 0 }}>{copy.StatsPage.noGamesAnalysedYet}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
-          {copy.StatsPage.fetchGamesFor}{username} {copy.StatsPage.toPopulateOpeningAndBlunderStatistics}</p>
+          {copy.StatsPage.fetchGamesFor}
+          {username} {copy.StatsPage.toPopulateOpeningAndBlunderStatistics}
+        </p>
         <Link to={routes.home.path} className="btn btn-primary">
-          {copy.StatsPage.importGames}</Link>
+          {copy.StatsPage.importGames}
+        </Link>
       </section>
     )
   }
@@ -111,15 +128,28 @@ export function StatsPage() {
           gap: 'var(--space-3)',
         }}
       >
-        <h1 style={{ margin: 0 }}>{copy.StatsPage.statsFor}{stats.username}</h1>
-        <span className="tag tabular-nums">{stats.totalGames} {copy.StatsPage.ratedGames}</span>
+        <h1 style={{ margin: 0 }}>
+          {copy.StatsPage.statsFor}
+          {stats.username}
+        </h1>
+        <span className="tag tabular-nums">
+          {stats.totalGames} {copy.StatsPage.ratedGames}
+        </span>
       </div>
 
+      <div className="view-toggle" role="group" aria-label={copy.mirror.view}>
+        <button type="button" aria-pressed={story} onClick={() => setSearch({ view: 'story' })}>{copy.mirror.story}</button>
+        <button type="button" aria-pressed={!story} onClick={() => setSearch({ view: 'table' })}>{copy.mirror.table}</button>
+      </div>
+      {story ? <Suspense fallback={<p aria-busy="true">Loading your story?</p>}><InsightsStory stats={stats} onExample={setActiveExample} /></Suspense> : <>
       <div className="stats-facts">
         {stats.facts.map((fact) => (
           <div key={fact.id} className="fact-tile">
             <div className="control-label">{fact.label}</div>
-            <div className="tabular-nums" style={{ fontSize: 'var(--text-lg)', fontWeight: 700 }}>
+            <div
+              className="tabular-nums"
+              style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}
+            >
               {fact.value}
             </div>
             {fact.detail && (
@@ -131,15 +161,18 @@ export function StatsPage() {
         ))}
       </div>
 
-      <OpeningsTable openings={stats.openings} overallLossRate={stats.overallLossRate} />
+      <div id="openings"><OpeningsTable openings={stats.openings} overallLossRate={stats.overallLossRate} /></div>
 
-      <LossesChart losses={stats.losses} />
+      <div id="losses"><LossesChart losses={stats.losses} /></div>
 
-      <div className="card">
+      <div className="tool-section" id="patterns">
         <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>
-          {copy.StatsPage.repeatedBlunderPatterns}</h2>
+          {copy.StatsPage.repeatedBlunderPatterns}
+        </h2>
         {stats.blunders.length === 0 ? (
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>{copy.StatsPage.noBlunderPatternsDetectedYet}</p>
+          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+            {copy.StatsPage.noBlunderPatternsDetectedYet}
+          </p>
         ) : (
           <div className="blunders-grid">
             {stats.blunders.map((pattern) => (
@@ -152,11 +185,14 @@ export function StatsPage() {
                   }}
                 >
                   <strong>{pattern.label}</strong>
-                  <span className="tag tabular-nums">{pattern.gameCount} {copy.StatsPage.games}</span>
+                  <span className="tag tabular-nums">
+                    {pattern.gameCount} {copy.StatsPage.games}
+                  </span>
                 </div>
                 {pattern.earlySignal && (
                   <span className="tag tag-warning" style={{ alignSelf: 'flex-start' }}>
-                    {copy.StatsPage.earlySignalSmallSample}</span>
+                    {copy.StatsPage.earlySignalSmallSample}
+                  </span>
                 )}
                 <p
                   style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}
@@ -172,8 +208,18 @@ export function StatsPage() {
                       onClick={() => setActiveExample(ex)}
                     >
                       <span>
-                        {copy.StatsPage.move}{ex.moveNumber}{copy.StatsPage.text2}{ex.playedMove} {copy.StatsPage.best}{ex.bestMove}{copy.StatsPage.text3}</span>
-                      <span>{copy.StatsPage.text4}{ex.winDropPct.toFixed(1)}{copy.StatsPage.text5}</span>
+                        {copy.StatsPage.move}
+                        {ex.moveNumber}
+                        {copy.StatsPage.text2}
+                        {ex.playedMove} {copy.StatsPage.best}
+                        {ex.bestMove}
+                        {copy.StatsPage.text3}
+                      </span>
+                      <span>
+                        {copy.StatsPage.text4}
+                        {ex.winDropPct.toFixed(1)}
+                        {copy.StatsPage.text5}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -183,6 +229,7 @@ export function StatsPage() {
         )}
       </div>
 
+      </>}
       <DialogNavigation open={activeExample !== null} onClose={() => setActiveExample(null)} />
       {activeExample && (
         <div
@@ -193,7 +240,11 @@ export function StatsPage() {
         >
           <div className="modal-card">
             <h2 className="modal-title">
-              {copy.StatsPage.move}{activeExample.moveNumber} {copy.StatsPage.text6}{activeExample.phase}{copy.StatsPage.text3}</h2>
+              {copy.StatsPage.move}
+              {activeExample.moveNumber} {copy.StatsPage.text6}
+              {activeExample.phase}
+              {copy.StatsPage.text3}
+            </h2>
             <p
               style={{
                 margin: '0 0 var(--space-3)',
@@ -201,8 +252,13 @@ export function StatsPage() {
                 fontSize: 'var(--text-sm)',
               }}
             >
-              {copy.StatsPage.played}<strong className="mono">{activeExample.playedMove}</strong> {copy.StatsPage.insteadOf}{' '}
-              <strong className="mono">{activeExample.bestMove}</strong> {copy.StatsPage.text7}{activeExample.winDropPct.toFixed(1)}{copy.StatsPage.winProbability}</p>
+              {copy.StatsPage.played}
+              <strong className="mono">{activeExample.playedMove}</strong>{' '}
+              {copy.StatsPage.insteadOf} <strong className="mono">{activeExample.bestMove}</strong>{' '}
+              {copy.StatsPage.text7}
+              {activeExample.winDropPct.toFixed(1)}
+              {copy.StatsPage.winProbability}
+            </p>
             <MiniBoard
               fen={activeExample.fen}
               label={copy.StatsPage.positionAtMove(activeExample.moveNumber)}
@@ -213,7 +269,8 @@ export function StatsPage() {
                 className="btn btn-primary"
                 onClick={() => setActiveExample(null)}
               >
-                {copy.StatsPage.close}</button>
+                {copy.StatsPage.close}
+              </button>
             </div>
           </div>
         </div>
