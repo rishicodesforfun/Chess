@@ -35,6 +35,27 @@
   filter: contrast(1.18) saturate(0.92);
 }
 
-.board-theme-mirror cg-board { background-image: repeating-conic-gradient(var(--board-dark) 0% 25%, var(--board-light) 0% 50%) !important; background-size: 25% 25% !important; }
-.last-move-you cg-board square.last-move { background: var(--you); opacity: .45; }
-.last-move-clone cg-board square.last-move { background: var(--clone); opacity: .45; }
+.board-theme-mirror cg-board {
+  background-image: repeating-conic-gradient(
+    var(--board-dark) 0% 25%,
+    var(--board-light) 0% 50%
+  ) !important;
+  background-size: 25% 25% !important;
+}
+.last-move-you cg-board square.last-move {
+  background: var(--you);
+  opacity: 0.45;
+}
+.last-move-clone cg-board square.last-move {
+  background: var(--clone);
+  opacity: 0.45;
+}
+
+/* The neutral squares both support dark coordinate text at AA contrast. */
+.board-theme-mirror coords {
+  opacity: 1;
+}
+.board-theme-mirror coords coord {
+  color: var(--board-coordinate) !important;
+  font-weight: 600;
+}

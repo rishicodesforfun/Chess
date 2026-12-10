@@ -8,7 +8,10 @@ vi.mock('./features/play/PlayBoard', () => ({ PlayBoard: () => <div /> }))
 vi.mock('./components/MiniBoard', () => ({ MiniBoard: () => <div /> }))
 vi.mock('./features/play/sound', () => ({ playMoveSound: vi.fn() }))
 
-beforeEach(() => { localStorage.clear(); sessionStorage.clear() })
+beforeEach(() => {
+  localStorage.clear()
+  sessionStorage.clear()
+})
 afterEach(cleanup)
 
 const registered = routeList.filter((route) => route.path !== '*')
@@ -38,9 +41,13 @@ it('browser Back and Forward navigate between screens, including after remount',
   await screen.findByRole('heading', { name: 'White to move' })
   fireEvent.click(screen.getByRole('link', { name: 'Home' }))
   await screen.findByRole('heading', { name: copy.headline })
-  await act(async () => { window.history.back() })
+  await act(async () => {
+    window.history.back()
+  })
   await screen.findByRole('heading', { name: 'White to move' })
-  await act(async () => { window.history.forward() })
+  await act(async () => {
+    window.history.forward()
+  })
   await screen.findByRole('heading', { name: copy.headline })
   first.unmount()
   render(<App />)
@@ -57,7 +64,9 @@ it('browser Back closes a dialog before leaving Play; Escape closes it too', asy
   await screen.findByRole('heading', { name: 'White to move' })
   fireEvent.click(screen.getByRole('button', { name: copy.PlayPage.keyboardShortcuts }))
   await screen.findByRole('dialog')
-  await act(async () => { window.history.back() })
+  await act(async () => {
+    window.history.back()
+  })
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   expect(window.location.pathname).toBe(routes.play.path)
   fireEvent.click(screen.getByRole('button', { name: copy.PlayPage.keyboardShortcuts }))

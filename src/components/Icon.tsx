@@ -43,7 +43,11 @@ export function Icon({ name, size = 18 }: IconProps) {
 
   switch (name) {
     case 'menu':
-      return <svg {...common}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+      return (
+        <svg {...common}>
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      )
     case 'board':
       return (
         <svg {...common}>

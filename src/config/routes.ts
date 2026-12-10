@@ -91,7 +91,15 @@ export const routes = {
     description: copy.descriptions.about,
     day: 'frontend revamp',
   },
-  compare: { path: '/versions/compare', label: 'Compare versions', icon: 'versions', parent: 'versions', status: 'ready', description: 'See how your clone has changed.', day: 'Day 10' },
+  compare: {
+    path: '/versions/compare',
+    label: 'Compare versions',
+    icon: 'versions',
+    parent: 'versions',
+    status: 'ready',
+    description: 'See how your clone has changed.',
+    day: 'Day 10',
+  },
   export: {
     path: '/versions/transfer',
     label: copy.featureLabels.export,

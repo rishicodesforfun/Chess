@@ -33,18 +33,29 @@ export function PlayerCard({
   const capturedColor: Color = color === 'white' ? 'black' : 'white'
 
   return (
-    <div className={`player-card${identity ? ' identity-' + identity : ''}${isTurn ? ' is-turn' : ''}`}>
+    <div
+      className={`player-card${identity ? ' identity-' + identity : ''}${isTurn ? ' is-turn' : ''}`}
+    >
       <div className="player-identity">
         <span className={`player-dot ${color}`} aria-hidden="true" />
         <div>
-          <div className="player-name">{identity && <span className="identity-label">{identity === 'you' ? 'YOU' : 'CLONE'}</span>}{name}</div>
+          <div className="player-name">
+            {identity && (
+              <span className="identity-label">{identity === 'you' ? 'YOU' : 'CLONE'}</span>
+            )}
+            {name}
+          </div>
           <div className="player-subtitle">{subtitle}</div>
         </div>
       </div>
 
       <div className="player-meta">
         {captured.length > 0 && (
-          <span className="captured-list" aria-label={copy.PlayerCard.capturedPieces(captured.length)}>
+          <span
+            className="captured-list"
+            role="img"
+            aria-label={copy.PlayerCard.capturedPieces(captured.length)}
+          >
             {captured.map((piece, idx) => (
               <span key={`${piece}-${idx}`} aria-hidden="true">
                 {GLYPHS[piece][capturedColor]}
@@ -55,9 +66,11 @@ export function PlayerCard({
         {advantage > 0 && (
           <span
             className="material-adv tabular-nums"
+            role="img"
             aria-label={copy.PlayerCard.materialAdvantage(advantage)}
           >
-            {copy.PlayerCard.text}{advantage}
+            {copy.PlayerCard.text}
+            {advantage}
           </span>
         )}
         {isThinking ? (

@@ -10,11 +10,13 @@ describe('OnboardingPage', () => {
   it('shows inline validation error on empty submit and keeps Chess.com disabled', async () => {
     const user = userEvent.setup()
     render(
-      <SettingsProvider><MemoryRouter>
-        <ActiveUserProvider>
-          <OnboardingPage />
-        </ActiveUserProvider>
-      </MemoryRouter></SettingsProvider>,
+      <SettingsProvider>
+        <MemoryRouter>
+          <ActiveUserProvider>
+            <OnboardingPage />
+          </ActiveUserProvider>
+        </MemoryRouter>
+      </SettingsProvider>,
     )
 
     expect(screen.getByRole('radio', { name: /Chess\.com/i })).toBeDisabled()

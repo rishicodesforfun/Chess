@@ -1,7 +1,107 @@
-.hub-next { display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); padding: var(--space-10); background: var(--clone-soft); border: 1px solid var(--clone); border-radius: var(--radius-lg); margin: var(--space-6) 0 var(--space-10); }
-.hub-next h2 { font-family: var(--font-display); font-size: var(--text-page); max-width: 17ch; margin: var(--space-3) 0; }
-.hub-next p { color: var(--text-secondary); max-width: 48ch; }.hub-next .btn { margin-top: var(--space-4); }
-.hub-duality { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); width: 180px; flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-xs); text-align: center; color: var(--clone); }.hub-duality span:first-child { color: var(--you); grid-column: 1; grid-row: 1; }.hub-duality span:last-child { grid-column: 2; grid-row: 1; }.hub-duality i { display: block; height: 180px; border: 2px solid var(--you); border-radius: 100px 0 0 100px; }.hub-duality i + i { border-color: var(--clone); border-radius: 0 100px 100px 0; }
-.hub-details { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-10); margin-bottom: var(--space-8); }
-.hub-finding, .hub-clone { border-top: 1px solid var(--border-strong); padding: var(--space-6) 0; }.hub-finding p, .hub-clone dt { color: var(--text-secondary); }.hub-number { font-family: var(--font-mono); font-size: clamp(3rem, 6vw, 5rem); letter-spacing: -.06em; color: var(--you); font-weight: 400; }.hub-number small { font-size: var(--text-lg); }.hub-clone h2 { font-family: var(--font-mono); color: var(--clone); font-size: var(--text-2xl); }.hub-clone dl > div { display: flex; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-3); }.hub-clone dd { margin: 0; font-family: var(--font-mono); font-size: var(--text-sm); }
-@media (max-width: 700px) { .hub-next { padding: var(--space-6); }.hub-duality { display: none; }.hub-details { grid-template-columns: 1fr; gap: var(--space-4); } }
+.hub-next {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-10);
+  background: var(--clone-soft);
+  border: 1px solid var(--clone);
+  border-radius: var(--radius-lg);
+  margin: var(--space-6) 0 var(--space-10);
+}
+.hub-next h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-page);
+  max-width: 17ch;
+  margin: var(--space-3) 0;
+}
+.hub-next p {
+  color: var(--text-secondary);
+  max-width: 48ch;
+}
+.hub-next .btn {
+  margin-top: var(--space-4);
+}
+.hub-duality {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 180px;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: center;
+  color: var(--clone);
+}
+.hub-duality span:first-child {
+  color: var(--you);
+  grid-column: 1;
+  grid-row: 1;
+}
+.hub-duality span:last-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+.hub-duality i {
+  display: block;
+  height: 180px;
+  border: 2px solid var(--you);
+  border-radius: 100px 0 0 100px;
+}
+.hub-duality i + i {
+  border-color: var(--clone);
+  border-radius: 0 100px 100px 0;
+}
+.hub-details {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-10);
+  margin-bottom: var(--space-8);
+}
+.hub-finding,
+.hub-clone {
+  border-top: 1px solid var(--border-strong);
+  padding: var(--space-6) 0;
+}
+.hub-finding p,
+.hub-clone dt {
+  color: var(--text-secondary);
+}
+.hub-number {
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 6vw, 5rem);
+  letter-spacing: -0.06em;
+  color: var(--you);
+  font-weight: 400;
+}
+.hub-number small {
+  font-size: var(--text-lg);
+}
+.hub-clone h2 {
+  font-family: var(--font-mono);
+  color: var(--clone);
+  font-size: var(--text-2xl);
+}
+.hub-clone dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.hub-clone dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+@media (max-width: 700px) {
+  .hub-next {
+    padding: var(--space-6);
+  }
+  .hub-duality {
+    display: none;
+  }
+  .hub-details {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+}

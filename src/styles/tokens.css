@@ -58,6 +58,7 @@
   --focus-ring: #f3f5ef;
   --board-light: #d9ddd4;
   --board-dark: #7b867f;
+  --board-coordinate: #101312;
   --font-display: 'Fraunces', Georgia, serif;
   --text-page: clamp(2rem, 4vw, 3.5rem);
   --text-story: clamp(4.5rem, 13vw, 11rem);

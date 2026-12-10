@@ -58,6 +58,7 @@ beforeEach(() => {
   localStorage.clear()
   localStorage.setItem('playyourself.username.v1', 'alice')
   api.getOpponentMove.mockResolvedValue({ move: 'e7e5' })
+  api.getCloneVersions.mockResolvedValue(MOCK_VERSIONS)
 })
 afterEach(() => {
   cleanup()
@@ -102,6 +103,7 @@ describe('Clone navigation', () => {
       '/progress',
     )
     fireEvent.click(await screen.findByRole('link', { name: 'Play your clone' }))
+    await screen.findByLabelText('Clone version')
     expect(screen.getByLabelText('Opponent')).toHaveValue('clone')
   })
 })
@@ -177,7 +179,6 @@ describe('Modal keyboard shortcuts', () => {
   })
 })
 
-
 describe('Live game and history', () => {
   it('keeps live moves while browsing with buttons and arrow keys', () => {
     renderPage()
@@ -207,4 +208,24 @@ describe('Live game and history', () => {
     expect(screen.getByTestId('board-fen')).toHaveTextContent(liveFen!)
     expect(screen.getByRole('button', { name: 'Move 1 White e4' })).toBeInTheDocument()
   })
+})
+
+it('continues the opponent reply without leaving the selected past position', async () => {
+  let reply!: (value: { move: string }) => void
+  api.getOpponentMove.mockReturnValue(
+    new Promise((resolve) => {
+      reply = resolve
+    }),
+  )
+  renderPage(<PlayPage />, '/play?mode=clone')
+  fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
+  const signal = api.getOpponentMove.mock.calls[0][1] as AbortSignal
+  fireEvent.click(screen.getByRole('button', { name: 'First position' }))
+  const pastFen = screen.getByTestId('board-fen').textContent
+  expect(signal.aborted).toBe(false)
+  await act(async () => reply({ move: 'e7e5' }))
+  expect(screen.getByTestId('board-fen')).toHaveTextContent(pastFen!)
+  fireEvent.click(screen.getByRole('button', { name: 'Return to live game' }))
+  expect(screen.getByRole('button', { name: 'Move 1 Black e5' })).toBeInTheDocument()
+  expect(screen.getByTestId('board-fen').textContent).not.toBe(pastFen)
 })

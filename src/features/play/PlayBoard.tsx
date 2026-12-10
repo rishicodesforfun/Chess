@@ -36,7 +36,7 @@ export function PlayBoard({
   disabled,
   onMove,
 }: PlayBoardProps) {
-  const { settings } = useSettings()
+  const { settings, resolvedTheme } = useSettings()
   const palette = useBoardPalette()
   const reduced = useReducedMotion()
   const elRef = useRef<HTMLDivElement>(null)
@@ -130,6 +130,26 @@ export function PlayBoard({
     settings.showCoordinates,
     animDuration,
   ])
+
+  useEffect(() => {
+    const color = getComputedStyle(document.documentElement)
+      .getPropertyValue(lastMoveIdentity === 'clone' ? '--clone' : '--you')
+      .trim()
+    const api = apiRef.current
+    if (!api) return
+    api.set({
+      drawable: {
+        autoShapes:
+          lastMove && lastMoveIdentity
+            ? [{ orig: lastMove[0], dest: lastMove[1], brush: 'mirror' }]
+            : [],
+        brushes: {
+          ...api.state.drawable.brushes,
+          mirror: { key: 'mirror', color, opacity: 0.75, lineWidth: 6 },
+        },
+      },
+    })
+  }, [lastMove, lastMoveIdentity, resolvedTheme])
 
   const pieceClass = settings.pieceSet === 'alpha' ? ' piece-set-contrast' : ''
 

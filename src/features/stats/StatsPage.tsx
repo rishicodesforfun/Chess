@@ -1,3 +1,4 @@
+import { errorMessage } from '../../content/errors'
 import { DialogNavigation } from '../../components/ConfirmDialog'
 import { routes } from '../../config/routes'
 import { copy } from '../../content/copy'
@@ -10,13 +11,17 @@ import type { BlunderExample, PlayerStatsResponse } from '../../types'
 import { LossesChart } from './LossesChart'
 import { OpeningsTable } from './OpeningsTable'
 import './stats.css'
-const InsightsStory = lazy(() => import('./InsightsStory').then(m => ({ default: m.InsightsStory })))
+const InsightsStory = lazy(() =>
+  import('./InsightsStory').then((m) => ({ default: m.InsightsStory })),
+)
 
 export function StatsPage() {
   const { username } = useActiveUser()
   const location = useLocation()
   const [search, setSearch] = useSearchParams()
-  const story = search.get('view') === 'story' || (search.get('view') !== 'table' && location.pathname === routes.stats.path)
+  const story =
+    search.get('view') === 'story' ||
+    (search.get('view') !== 'table' && location.pathname === routes.stats.path)
   useEffect(() => {
     if (!story && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView?.()
   }, [story, location.hash])
@@ -48,7 +53,7 @@ export function StatsPage() {
           username,
           reloadKey,
           data: null,
-          error: err instanceof Error ? err.message : copy.StatsPage.unableToLoadStats,
+          error: errorMessage(err, copy.StatsPage.unableToLoadStats),
         })
       }
     })()
@@ -74,7 +79,8 @@ export function StatsPage() {
 
   if (loading) {
     return (
-      <section className="empty-state" aria-busy="true"><h1>Insights</h1>
+      <section className="empty-state" aria-busy="true">
+        <h1>Insights</h1>
         <p style={{ margin: 0 }}>
           {copy.StatsPage.loadingStatsFor}
           {username}
@@ -138,98 +144,117 @@ export function StatsPage() {
       </div>
 
       <div className="view-toggle" role="group" aria-label={copy.mirror.view}>
-        <button type="button" aria-pressed={story} onClick={() => setSearch({ view: 'story' })}>{copy.mirror.story}</button>
-        <button type="button" aria-pressed={!story} onClick={() => setSearch({ view: 'table' })}>{copy.mirror.table}</button>
+        <button type="button" aria-pressed={story} onClick={() => setSearch({ view: 'story' })}>
+          {copy.mirror.story}
+        </button>
+        <button type="button" aria-pressed={!story} onClick={() => setSearch({ view: 'table' })}>
+          {copy.mirror.table}
+        </button>
       </div>
-      {story ? <Suspense fallback={<p aria-busy="true">Loading your story?</p>}><InsightsStory stats={stats} onExample={setActiveExample} /></Suspense> : <>
-      <div className="stats-facts">
-        {stats.facts.map((fact) => (
-          <div key={fact.id} className="fact-tile">
-            <div className="control-label">{fact.label}</div>
-            <div
-              className="tabular-nums"
-              style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}
-            >
-              {fact.value}
-            </div>
-            {fact.detail && (
-              <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
-                {fact.detail}
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
-
-      <div id="openings"><OpeningsTable openings={stats.openings} overallLossRate={stats.overallLossRate} /></div>
-
-      <div id="losses"><LossesChart losses={stats.losses} /></div>
-
-      <div className="tool-section" id="patterns">
-        <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>
-          {copy.StatsPage.repeatedBlunderPatterns}
-        </h2>
-        {stats.blunders.length === 0 ? (
-          <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-            {copy.StatsPage.noBlunderPatternsDetectedYet}
-          </p>
-        ) : (
-          <div className="blunders-grid">
-            {stats.blunders.map((pattern) => (
-              <div key={pattern.id} className="card blunder-card">
+      {story ? (
+        <Suspense fallback={<p aria-busy="true">Loading your story?</p>}>
+          <InsightsStory stats={stats} onExample={setActiveExample} />
+        </Suspense>
+      ) : (
+        <>
+          <div className="stats-facts">
+            {stats.facts.map((fact) => (
+              <div key={fact.id} className="fact-tile">
+                <div className="control-label">{fact.label}</div>
                 <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    gap: 'var(--space-2)',
-                  }}
+                  className="tabular-nums"
+                  style={{ fontSize: 'var(--text-lg)', fontWeight: 'var(--weight-bold)' }}
                 >
-                  <strong>{pattern.label}</strong>
-                  <span className="tag tabular-nums">
-                    {pattern.gameCount} {copy.StatsPage.games}
-                  </span>
+                  {fact.value}
                 </div>
-                {pattern.earlySignal && (
-                  <span className="tag tag-warning" style={{ alignSelf: 'flex-start' }}>
-                    {copy.StatsPage.earlySignalSmallSample}
-                  </span>
+                {fact.detail && (
+                  <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)' }}>
+                    {fact.detail}
+                  </div>
                 )}
-                <p
-                  style={{ margin: 0, fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}
-                >
-                  {pattern.description}
-                </p>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
-                  {pattern.examples.map((ex) => (
-                    <button
-                      key={`${ex.gameId}-${ex.moveNumber}`}
-                      type="button"
-                      className="btn btn-secondary example-btn tabular-nums"
-                      onClick={() => setActiveExample(ex)}
-                    >
-                      <span>
-                        {copy.StatsPage.move}
-                        {ex.moveNumber}
-                        {copy.StatsPage.text2}
-                        {ex.playedMove} {copy.StatsPage.best}
-                        {ex.bestMove}
-                        {copy.StatsPage.text3}
-                      </span>
-                      <span>
-                        {copy.StatsPage.text4}
-                        {ex.winDropPct.toFixed(1)}
-                        {copy.StatsPage.text5}
-                      </span>
-                    </button>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
-        )}
-      </div>
 
-      </>}
+          <div id="openings">
+            <OpeningsTable openings={stats.openings} overallLossRate={stats.overallLossRate} />
+          </div>
+
+          <div id="losses">
+            <LossesChart losses={stats.losses} />
+          </div>
+
+          <div className="tool-section" id="patterns">
+            <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>
+              {copy.StatsPage.repeatedBlunderPatterns}
+            </h2>
+            {stats.blunders.length === 0 ? (
+              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
+                {copy.StatsPage.noBlunderPatternsDetectedYet}
+              </p>
+            ) : (
+              <div className="blunders-grid">
+                {stats.blunders.map((pattern) => (
+                  <div key={pattern.id} className="card blunder-card">
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 'var(--space-2)',
+                      }}
+                    >
+                      <strong>{pattern.label}</strong>
+                      <span className="tag tabular-nums">
+                        {pattern.gameCount} {copy.StatsPage.games}
+                      </span>
+                    </div>
+                    {pattern.earlySignal && (
+                      <span className="tag tag-warning" style={{ alignSelf: 'flex-start' }}>
+                        {copy.StatsPage.earlySignalSmallSample}
+                      </span>
+                    )}
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: 'var(--text-sm)',
+                        color: 'var(--text-secondary)',
+                      }}
+                    >
+                      {pattern.description}
+                    </p>
+                    <div
+                      style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}
+                    >
+                      {pattern.examples.map((ex) => (
+                        <button
+                          key={`${ex.gameId}-${ex.moveNumber}`}
+                          type="button"
+                          className="btn btn-secondary example-btn tabular-nums"
+                          onClick={() => setActiveExample(ex)}
+                        >
+                          <span>
+                            {copy.StatsPage.move}
+                            {ex.moveNumber}
+                            {copy.StatsPage.text2}
+                            {ex.playedMove} {copy.StatsPage.best}
+                            {ex.bestMove}
+                            {copy.StatsPage.text3}
+                          </span>
+                          <span>
+                            {copy.StatsPage.text4}
+                            {ex.winDropPct.toFixed(1)}
+                            {copy.StatsPage.text5}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
+      )}
       <DialogNavigation open={activeExample !== null} onClose={() => setActiveExample(null)} />
       {activeExample && (
         <div

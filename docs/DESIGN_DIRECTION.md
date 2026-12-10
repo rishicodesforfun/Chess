@@ -1,6 +1,6 @@
 # The Mirror — frontend design direction
 
-Status: Phase 0 proposal, awaiting approval. No UI implementation is authorised by this document alone.
+Status: approved with the recommended options. Implementation and verification are recorded in `FRONTEND_VERIFICATION.md`.
 
 Read alongside `../PLAN.md`, `FRONTEND_DESIGN.md`, `FRONTEND_AUDIT.md`, and `PENDING_CHANGES.md`. This proposal preserves the existing frontend at the repository root. It does not touch `/backend`, game rules, `src/api/client.ts`, `src/types`, mock mode, persisted settings, or working tests. Existing uncommitted work remains intact. The older audit describes earlier code; its findings are context, not proof that a bug still exists.
 

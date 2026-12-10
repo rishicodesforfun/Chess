@@ -6,20 +6,45 @@ import { SettingsProvider } from '../state/SettingsContext'
 import { ToastProvider } from '../state/ToastContext'
 import { AppShell } from './AppShell'
 
-beforeEach(() => { sessionStorage.clear(); localStorage.clear() })
+beforeEach(() => {
+  sessionStorage.clear()
+  localStorage.clear()
+})
 afterEach(cleanup)
 
 function open(entries: string[]) {
   render(
-    <SettingsProvider><ToastProvider><ActiveUserProvider>
-      <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
-        <Routes><Route element={<AppShell />}>
-          <Route path="/" element={<><h1>Landing content</h1><Link to="/play">Play</Link></>} />
-          <Route path="/play" element={<><h1>Play content</h1><Link to="/stats">Stats</Link></>} />
-          <Route path="/stats" element={<h1>Stats content</h1>} />
-        </Route></Routes>
-      </MemoryRouter>
-    </ActiveUserProvider></ToastProvider></SettingsProvider>,
+    <SettingsProvider>
+      <ToastProvider>
+        <ActiveUserProvider>
+          <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
+            <Routes>
+              <Route element={<AppShell />}>
+                <Route
+                  path="/"
+                  element={
+                    <>
+                      <h1>Landing content</h1>
+                      <Link to="/play">Play</Link>
+                    </>
+                  }
+                />
+                <Route
+                  path="/play"
+                  element={
+                    <>
+                      <h1>Play content</h1>
+                      <Link to="/stats">Stats</Link>
+                    </>
+                  }
+                />
+                <Route path="/stats" element={<h1>Stats content</h1>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </ActiveUserProvider>
+      </ToastProvider>
+    </SettingsProvider>,
   )
 }
 
