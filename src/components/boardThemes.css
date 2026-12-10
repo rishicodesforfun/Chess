@@ -1,19 +1,40 @@
+.board-theme-brown cg-board {
+  background-image: repeating-conic-gradient(
+    var(--board-brown-dark) 0% 25%,
+    var(--board-brown-light) 0% 50%
+  ) !important;
+  background-size: 25% 25% !important;
+}
+
 /* Additional board square palettes applied over Chessground base CSS */
 .board-theme-green cg-board {
-  background-image: repeating-conic-gradient(var(--board-green-dark) 0% 25%, var(--board-green-light) 0% 50%) !important;
+  background-image: repeating-conic-gradient(
+    var(--board-green-dark) 0% 25%,
+    var(--board-green-light) 0% 50%
+  ) !important;
   background-size: 25% 25% !important;
 }
 
 .board-theme-blue cg-board {
-  background-image: repeating-conic-gradient(var(--board-blue-dark) 0% 25%, var(--board-blue-light) 0% 50%) !important;
+  background-image: repeating-conic-gradient(
+    var(--board-blue-dark) 0% 25%,
+    var(--board-blue-light) 0% 50%
+  ) !important;
   background-size: 25% 25% !important;
 }
 
 .board-theme-ic cg-board {
-  background-image: repeating-conic-gradient(var(--board-grey-dark) 0% 25%, var(--board-grey-light) 0% 50%) !important;
+  background-image: repeating-conic-gradient(
+    var(--board-grey-dark) 0% 25%,
+    var(--board-grey-light) 0% 50%
+  ) !important;
   background-size: 25% 25% !important;
 }
 
 .piece-set-contrast cg-board piece {
   filter: contrast(1.18) saturate(0.92);
 }
+
+.board-theme-mirror cg-board { background-image: repeating-conic-gradient(var(--board-dark) 0% 25%, var(--board-light) 0% 50%) !important; background-size: 25% 25% !important; }
+.last-move-you cg-board square.last-move { background: var(--you); opacity: .45; }
+.last-move-clone cg-board square.last-move { background: var(--clone); opacity: .45; }

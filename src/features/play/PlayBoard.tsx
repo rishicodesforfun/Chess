@@ -7,6 +7,8 @@ import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.brown.css'
 import '@lichess-org/chessground/assets/chessground.cburnett.css'
 import '../../components/boardThemes.css'
+import { useBoardPalette } from '../../components/useBoardPalette'
+import { useReducedMotion } from '../../components/useReducedMotion'
 import { useSettings } from '../../state/SettingsContext'
 
 export interface PlayBoardProps {
@@ -16,6 +18,7 @@ export interface PlayBoardProps {
   dests: Dests
   check?: Color | boolean
   lastMove?: [Key, Key]
+  lastMoveIdentity?: 'you' | 'clone'
   movableColor: Color | 'both'
   disabled: boolean
   onMove: (from: Key, to: Key) => boolean
@@ -28,11 +31,14 @@ export function PlayBoard({
   dests,
   check = false,
   lastMove,
+  lastMoveIdentity,
   movableColor,
   disabled,
   onMove,
 }: PlayBoardProps) {
   const { settings } = useSettings()
+  const palette = useBoardPalette()
+  const reduced = useReducedMotion()
   const elRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<Api | null>(null)
   const onMoveRef = useRef(onMove)
@@ -46,10 +52,10 @@ export function PlayBoard({
   }, [onMove, fen, disabled])
 
   const animDuration =
-    settings.reducedMotion || settings.animationSpeed === 'off'
+    reduced || settings.animationSpeed === 'off'
       ? 0
       : settings.animationSpeed === 'fast'
-        ? 100
+        ? 120
         : 180
 
   useEffect(() => {
@@ -130,7 +136,7 @@ export function PlayBoard({
   return (
     <div
       ref={elRef}
-      className={`play-board board-theme-${settings.boardTheme}${pieceClass}`}
+      className={`play-board board-theme-${palette}${lastMoveIdentity ? ' last-move-' + lastMoveIdentity : ''}${pieceClass}`}
       role="region"
       aria-label={copy.PlayBoard.chessboard}
     />

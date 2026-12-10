@@ -10,6 +10,7 @@ const GLYPHS: Record<PieceType, { white: string; black: string }> = {
 }
 
 interface PlayerCardProps {
+  identity?: 'you' | 'clone'
   color: Color
   name: string
   subtitle: string
@@ -20,6 +21,7 @@ interface PlayerCardProps {
 }
 
 export function PlayerCard({
+  identity,
   color,
   name,
   subtitle,
@@ -31,11 +33,11 @@ export function PlayerCard({
   const capturedColor: Color = color === 'white' ? 'black' : 'white'
 
   return (
-    <div className={`player-card${isTurn ? ' is-turn' : ''}`}>
+    <div className={`player-card${identity ? ' identity-' + identity : ''}${isTurn ? ' is-turn' : ''}`}>
       <div className="player-identity">
         <span className={`player-dot ${color}`} aria-hidden="true" />
         <div>
-          <div className="player-name">{name}</div>
+          <div className="player-name">{identity && <span className="identity-label">{identity === 'you' ? 'YOU' : 'CLONE'}</span>}{name}</div>
           <div className="player-subtitle">{subtitle}</div>
         </div>
       </div>

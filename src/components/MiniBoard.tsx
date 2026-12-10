@@ -7,6 +7,7 @@ import '@lichess-org/chessground/assets/chessground.base.css'
 import '@lichess-org/chessground/assets/chessground.brown.css'
 import '@lichess-org/chessground/assets/chessground.cburnett.css'
 import './boardThemes.css'
+import { useBoardPalette } from './useBoardPalette'
 import { useSettings } from '../state/SettingsContext'
 
 interface MiniBoardProps {
@@ -23,6 +24,7 @@ export function MiniBoard({
   const elRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<Api | null>(null)
   const { settings } = useSettings()
+  const palette = useBoardPalette()
 
   useEffect(() => {
     const el = elRef.current
@@ -54,7 +56,7 @@ export function MiniBoard({
   return (
     <div
       ref={elRef}
-      className={`mini-board board-theme-${settings.boardTheme}`}
+      className={`mini-board board-theme-${palette}`}
       role="img"
       aria-label={label}
     />

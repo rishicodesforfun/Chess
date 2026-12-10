@@ -357,17 +357,88 @@ export function PlayPage() {
       : viewState.statusText
 
   return (
-    <section className="play-layout" aria-label={copy.PlayPage.playChess}>
+    <section className="play-page" aria-label={copy.PlayPage.playChess}>
+      <div className="page-heading"><p className="section-label">YOUR NEXT MOVE</p><h1>Play</h1></div>
+      <div className="play-layout">
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srText}
       </div>
 
       <div className="board-column">
+
+
+        <div className="board-stage">
+          <PlayBoard
+            fen={viewState.fen}
+            orientation={orientation}
+            turnColor={viewState.turnColor}
+            dests={viewState.dests}
+            check={viewState.checkColor ?? false}
+            lastMove={viewState.lastMove}
+            lastMoveIdentity={mode === 'clone' && moves[viewState.activePly - 1] ? (moves[viewState.activePly - 1].color === playerColor ? 'you' : 'clone') : undefined}
+            movableColor={mode === 'clone' ? playerColor : viewState.turnColor}
+            disabled={boardDisabled}
+            onMove={handleBoardMove}
+          />
+          {pendingPromotion && (
+            <PromotionDialog
+              color={pendingPromotion.color}
+              onSelect={(piece) => {
+                commitMove(pendingPromotion.from, pendingPromotion.to, piece)
+                setPendingPromotion(null)
+              }}
+              onCancel={() => setPendingPromotion(null)}
+            />
+          )}
+        </div>
+
+
+      </div>
+
+      <aside className="play-sidebar">
+        {storageError && <p className="banner banner-warning" role="alert">{copy.storageUnavailable}</p>}
+        <div className="sidebar-head">
+          <div>
+            <p className="control-label">{mode === 'clone' ? copy.PlayPage.vsClone : copy.PlayPage.localBoard}</p>
+            <h2 className="sidebar-status">{viewState.isViewingHistory ? copy.history : viewState.statusText}</h2>
+          </div>
+          <div className="sidebar-toolbar">
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
+              aria-label={settings.soundEnabled ? copy.PlayPage.muteSound : copy.PlayPage.enableSound}
+              title={copy.PlayPage.toggleMoveSounds}
+            >
+              <Icon name={settings.soundEnabled ? 'sound-on' : 'sound-off'} size={18} /><span>{settings.soundEnabled ? 'Sound on' : 'Sound off'}</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setOrientation((prev) => oppositeColor(prev))}
+              aria-label={copy.PlayPage.flipBoard}
+              title={copy.PlayPage.flipBoardF}
+            >
+              <Icon name="flip" size={18} /><span>Flip</span>
+            </button>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={() => setShortcutsOpen(true)}
+              aria-label={copy.PlayPage.keyboardShortcuts}
+              title={copy.PlayPage.keyboardShortcuts2}
+            >
+              <Icon name="help" size={18} /><span>Shortcuts</span>
+            </button>
+          </div>
+        </div>
+
         <PlayerCard
           color={topColor}
+          identity={mode === 'clone' ? (topColor === playerColor ? 'you' : 'clone') : undefined}
           name={
             mode === 'clone' && topColor !== playerColor
-              ? `${username || copy.clone} (${selectedVersion})`
+              ? `${username || 'Base opponent'} (${selectedVersion})`
               : topColor === 'white'
                 ? copy.gameLogic.white
                 : copy.gameLogic.black
@@ -386,36 +457,12 @@ export function PlayPage() {
           isTurn={viewState.liveResult === null && viewState.turnColor === topColor}
           isThinking={isThinking && topColor !== playerColor}
         />
-
-        <div className="board-stage">
-          <PlayBoard
-            fen={viewState.fen}
-            orientation={orientation}
-            turnColor={viewState.turnColor}
-            dests={viewState.dests}
-            check={viewState.checkColor ?? false}
-            lastMove={viewState.lastMove}
-            movableColor={mode === 'clone' ? playerColor : viewState.turnColor}
-            disabled={boardDisabled}
-            onMove={handleBoardMove}
-          />
-          {pendingPromotion && (
-            <PromotionDialog
-              color={pendingPromotion.color}
-              onSelect={(piece) => {
-                commitMove(pendingPromotion.from, pendingPromotion.to, piece)
-                setPendingPromotion(null)
-              }}
-              onCancel={() => setPendingPromotion(null)}
-            />
-          )}
-        </div>
-
         <PlayerCard
           color={bottomColor}
+          identity={mode === 'clone' ? (bottomColor === playerColor ? 'you' : 'clone') : undefined}
           name={
             mode === 'clone' && bottomColor !== playerColor
-              ? `${username || copy.clone} (${selectedVersion})`
+              ? `${username || 'Base opponent'} (${selectedVersion})`
               : bottomColor === 'white'
                 ? copy.gameLogic.white
                 : copy.gameLogic.black
@@ -436,45 +483,6 @@ export function PlayPage() {
           isTurn={viewState.liveResult === null && viewState.turnColor === bottomColor}
           isThinking={isThinking && bottomColor !== playerColor}
         />
-      </div>
-
-      <aside className="play-sidebar">
-        {storageError && <p className="banner banner-warning" role="alert">{copy.storageUnavailable}</p>}
-        <div className="sidebar-head">
-          <div>
-            <p className="control-label">{mode === 'clone' ? copy.PlayPage.vsClone : copy.PlayPage.localBoard}</p>
-            <h1 className="sidebar-status">{viewState.isViewingHistory ? copy.history : viewState.statusText}</h1>
-          </div>
-          <div className="sidebar-toolbar">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-              aria-label={settings.soundEnabled ? copy.PlayPage.muteSound : copy.PlayPage.enableSound}
-              title={copy.PlayPage.toggleMoveSounds}
-            >
-              <Icon name={settings.soundEnabled ? 'sound-on' : 'sound-off'} size={18} />
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setOrientation((prev) => oppositeColor(prev))}
-              aria-label={copy.PlayPage.flipBoard}
-              title={copy.PlayPage.flipBoardF}
-            >
-              <Icon name="flip" size={18} />
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setShortcutsOpen(true)}
-              aria-label={copy.PlayPage.keyboardShortcuts}
-              title={copy.PlayPage.keyboardShortcuts2}
-            >
-              <Icon name="help" size={18} />
-            </button>
-          </div>
-        </div>
 
         <div className="clone-controls">
           <div>
@@ -539,7 +547,7 @@ export function PlayPage() {
         <MoveList moves={moves} activePly={viewState.activePly} onSelectPly={handleSelectPly} />
 
         <div className="sidebar-actions">
-          <button type="button" className="btn btn-primary" onClick={() => resetGame()}>
+          <button type="button" className={viewState.liveResult ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => resetGame()}>
             <Icon name="plus" size={16} />
             <span>{copy.newGame}</span>
           </button>
@@ -598,6 +606,7 @@ export function PlayPage() {
       />
 
       <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+      </div>
     </section>
   )
 }
