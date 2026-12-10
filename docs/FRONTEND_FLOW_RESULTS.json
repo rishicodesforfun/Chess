@@ -1,0 +1,71 @@
+{
+  "checks": [
+    "Keyboard: guest Landing → Play → Back",
+    "Keyboard: demo Landing → import/progress → clone Play → Insights → Back",
+    "Dialog Browser Back/Forward and Escape stay on Play",
+    "Insights Table survives refresh and sorts with aria-sort",
+    "Real board legal moves; history blocks moves; live restoration; refresh preserves game and palette",
+    "Real-board full game to checkmate and underpromotion through the piece picker",
+    "Light theme checked at both widths on five surfaces",
+    "Real-mode backend-offline error with recovery; no fixtures"
+  ],
+  "accessibility": [
+    {
+      "state": "Shortcuts dialog",
+      "violations": []
+    },
+    {
+      "state": "Real-board checkmate dialog",
+      "violations": []
+    },
+    {
+      "state": "Real-board promotion dialog",
+      "violations": []
+    },
+    {
+      "state": "landing 1440px light",
+      "violations": []
+    },
+    {
+      "state": "landing 390px light",
+      "violations": []
+    },
+    {
+      "state": "play-clone 1440px light",
+      "violations": []
+    },
+    {
+      "state": "play-clone 390px light",
+      "violations": []
+    },
+    {
+      "state": "insights 1440px light",
+      "violations": []
+    },
+    {
+      "state": "insights 390px light",
+      "violations": []
+    },
+    {
+      "state": "compare 1440px light",
+      "violations": []
+    },
+    {
+      "state": "compare 390px light",
+      "violations": []
+    },
+    {
+      "state": "settings 1440px light",
+      "violations": []
+    },
+    {
+      "state": "settings 390px light",
+      "violations": []
+    },
+    {
+      "state": "Backend offline Insights error",
+      "violations": []
+    }
+  ],
+  "errors": []
+}

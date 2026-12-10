@@ -1,0 +1,664 @@
+{
+  "screenshots": [
+    "landing-1440-reduce.png",
+    "progress-1440-reduce.png",
+    "play-1440-reduce.png",
+    "stats-1440-reduce.png",
+    "versions-1440-reduce.png",
+    "versions-compare-1440-reduce.png",
+    "review-1440-reduce.png",
+    "settings-1440-reduce.png",
+    "about-1440-reduce.png",
+    "versions-transfer-1440-reduce.png",
+    "stats-drills-1440-reduce.png",
+    "review-analysis-1440-reduce.png",
+    "import-chesscom-1440-reduce.png",
+    "stats-facts-1440-reduce.png",
+    "stats-openings-1440-reduce.png",
+    "stats-losses-1440-reduce.png",
+    "stats-blunders-1440-reduce.png",
+    "versions-past-1440-reduce.png",
+    "versions-update-1440-reduce.png",
+    "missing-route-1440-reduce.png",
+    "hub-1440-reduce.png",
+    "insights-table-1440-reduce.png",
+    "landing-demo-1440-reduce.png",
+    "landing-1440-no-preference.png",
+    "progress-1440-no-preference.png",
+    "play-1440-no-preference.png",
+    "stats-1440-no-preference.png",
+    "versions-1440-no-preference.png",
+    "versions-compare-1440-no-preference.png",
+    "review-1440-no-preference.png",
+    "settings-1440-no-preference.png",
+    "about-1440-no-preference.png",
+    "versions-transfer-1440-no-preference.png",
+    "stats-drills-1440-no-preference.png",
+    "review-analysis-1440-no-preference.png",
+    "import-chesscom-1440-no-preference.png",
+    "stats-facts-1440-no-preference.png",
+    "stats-openings-1440-no-preference.png",
+    "stats-losses-1440-no-preference.png",
+    "stats-blunders-1440-no-preference.png",
+    "versions-past-1440-no-preference.png",
+    "versions-update-1440-no-preference.png",
+    "missing-route-1440-no-preference.png",
+    "hub-1440-no-preference.png",
+    "insights-table-1440-no-preference.png",
+    "landing-demo-1440-no-preference.png",
+    "landing-390-reduce.png",
+    "progress-390-reduce.png",
+    "play-390-reduce.png",
+    "stats-390-reduce.png",
+    "versions-390-reduce.png",
+    "versions-compare-390-reduce.png",
+    "review-390-reduce.png",
+    "settings-390-reduce.png",
+    "about-390-reduce.png",
+    "versions-transfer-390-reduce.png",
+    "stats-drills-390-reduce.png",
+    "review-analysis-390-reduce.png",
+    "import-chesscom-390-reduce.png",
+    "stats-facts-390-reduce.png",
+    "stats-openings-390-reduce.png",
+    "stats-losses-390-reduce.png",
+    "stats-blunders-390-reduce.png",
+    "versions-past-390-reduce.png",
+    "versions-update-390-reduce.png",
+    "missing-route-390-reduce.png",
+    "hub-390-reduce.png",
+    "insights-table-390-reduce.png",
+    "landing-demo-390-reduce.png",
+    "landing-390-no-preference.png",
+    "progress-390-no-preference.png",
+    "play-390-no-preference.png",
+    "stats-390-no-preference.png",
+    "versions-390-no-preference.png",
+    "versions-compare-390-no-preference.png",
+    "review-390-no-preference.png",
+    "settings-390-no-preference.png",
+    "about-390-no-preference.png",
+    "versions-transfer-390-no-preference.png",
+    "stats-drills-390-no-preference.png",
+    "review-analysis-390-no-preference.png",
+    "import-chesscom-390-no-preference.png",
+    "stats-facts-390-no-preference.png",
+    "stats-openings-390-no-preference.png",
+    "stats-losses-390-no-preference.png",
+    "stats-blunders-390-no-preference.png",
+    "versions-past-390-no-preference.png",
+    "versions-update-390-no-preference.png",
+    "missing-route-390-no-preference.png",
+    "hub-390-no-preference.png",
+    "insights-table-390-no-preference.png",
+    "landing-demo-390-no-preference.png"
+  ],
+  "accessibility": [
+    {
+      "path": "/",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/progress",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/play",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/compare",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/review",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/settings",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/transfer",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/drills",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/review/analysis",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/import/chesscom",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/facts",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/openings",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/losses",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/blunders",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/past",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/update",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/missing-route",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "state": "hub",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats?view=table",
+      "state": "insights-table",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/?import=1",
+      "state": "landing-demo",
+      "width": 1440,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/progress",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/play",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/compare",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/review",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/settings",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/transfer",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/drills",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/review/analysis",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/import/chesscom",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/facts",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/openings",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/losses",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/blunders",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/past",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/update",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/missing-route",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "state": "hub",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats?view=table",
+      "state": "insights-table",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/?import=1",
+      "state": "landing-demo",
+      "width": 1440,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/progress",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/play",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/compare",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/review",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/settings",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/transfer",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/drills",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/review/analysis",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/import/chesscom",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/facts",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/openings",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/losses",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats/blunders",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/past",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/versions/update",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/missing-route",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "state": "hub",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/stats?view=table",
+      "state": "insights-table",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/?import=1",
+      "state": "landing-demo",
+      "width": 390,
+      "reducedMotion": "reduce",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/progress",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/play",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/compare",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/review",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/settings",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/transfer",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/drills",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/review/analysis",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/import/chesscom",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/facts",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/openings",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/losses",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats/blunders",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/past",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/versions/update",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/missing-route",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/",
+      "state": "hub",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/stats?view=table",
+      "state": "insights-table",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    },
+    {
+      "path": "/?import=1",
+      "state": "landing-demo",
+      "width": 390,
+      "reducedMotion": "no-preference",
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "overflow": []
+}

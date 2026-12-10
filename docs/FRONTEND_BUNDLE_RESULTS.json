@@ -1,0 +1,37 @@
+{
+  "before": {
+    "js": {
+      "raw": 425554,
+      "gzip": 139207
+    },
+    "css": {
+      "raw": 39099,
+      "gzip": 10599
+    },
+    "woff2": {
+      "raw": 0,
+      "gzip": 0
+    }
+  },
+  "after": {
+    "js": {
+      "raw": 596143,
+      "gzip": 201049
+    },
+    "css": {
+      "raw": 54942,
+      "gzip": 15121
+    },
+    "woff2": {
+      "raw": 133484,
+      "gzip": 133543
+    }
+  },
+  "entry": [
+    {
+      "file": "index-CGfxiArv.js",
+      "raw": 309199,
+      "gzip": 99337
+    }
+  ]
+}
