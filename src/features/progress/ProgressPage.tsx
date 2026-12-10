@@ -194,7 +194,7 @@ export function ProgressPage() {
 
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
           {status?.stage === 'ready' ? (
-            <Link to="/play" className="btn btn-primary">
+            <Link to="/play?mode=clone" className="btn btn-primary">
               Play your clone
             </Link>
           ) : (

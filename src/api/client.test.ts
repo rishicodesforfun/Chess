@@ -5,6 +5,7 @@ describe('API client error mapping and configuration', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllEnvs()
+    vi.useRealTimers()
   })
 
   it('normalizes VITE_API_URL trailing slashes', () => {
@@ -71,5 +72,70 @@ describe('API client error mapping and configuration', () => {
     expect(stats.username).toBe('alice')
     expect(stats.openings.length).toBeGreaterThan(0)
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  function stallResponseBody() {
+    const json = vi.fn()
+    let requestSignal: AbortSignal
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (_url, init) => {
+      requestSignal = init!.signal as AbortSignal
+      const response = new Response(null, { status: 200 })
+      json.mockImplementation(
+        () =>
+          new Promise((_resolve, reject) => {
+            requestSignal.addEventListener(
+              'abort',
+              () => reject(new DOMException('Aborted', 'AbortError')),
+              { once: true },
+            )
+          }),
+      )
+      response.json = json
+      return response
+    })
+    return { json, signal: () => requestSignal }
+  }
+
+  it('times out when headers arrive but the response body stalls', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    const body = stallResponseBody()
+    const rejection = expect(getOpponentMove({ fen: 'startpos' })).rejects.toMatchObject({
+      code: 'TIMEOUT',
+    })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(body.json).toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(15_000)
+    await rejection
+    expect(body.signal().aborted).toBe(true)
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('honors external cancellation while reading the response body', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    const body = stallResponseBody()
+    const controller = new AbortController()
+    const removeListener = vi.spyOn(controller.signal, 'removeEventListener')
+    const rejection = expect(
+      getOpponentMove({ fen: 'startpos' }, controller.signal),
+    ).rejects.toMatchObject({ name: 'AbortError' })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(body.json).toHaveBeenCalled()
+    controller.abort()
+    await rejection
+    expect(body.signal().aborted).toBe(true)
+    expect(removeListener).toHaveBeenCalledWith('abort', expect.any(Function))
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('preserves invalid JSON errors and cleans up after parsing fails', async () => {
+    vi.useFakeTimers()
+    vi.stubEnv('VITE_USE_MOCKS', 'false')
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('invalid JSON'))
+    await expect(getOpponentMove({ fen: 'startpos' })).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    })
+    expect(vi.getTimerCount()).toBe(0)
   })
 })

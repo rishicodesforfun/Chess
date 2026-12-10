@@ -1,6 +1,6 @@
 import type { Key } from '@lichess-org/chessground/types'
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getOpponentMove, offerDrawToClone } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
@@ -40,11 +40,14 @@ const RATING_BANDS: RatingBand[] = ['1100', '1300', '1500', '1700', '1900']
 
 export function PlayPage() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { settings, updateSettings } = useSettings()
   const { username, selectedVersion, isMockMode } = useActiveUser()
   const { pushToast } = useToast()
 
-  const [mode, setMode] = useState<PlayMode>('local')
+  const mode: PlayMode = searchParams.get('mode') === 'clone' ? 'clone' : 'local'
+  const drawControllerRef = useRef<AbortController | null>(null)
+  const [drawPending, setDrawPending] = useState(false)
   const [playerColor, setPlayerColor] = useState<Color>('white')
   const [orientation, setOrientation] = useState<Orientation>('white')
   const [ratingBand, setRatingBand] = useState<RatingBand>('1500')
@@ -108,6 +111,9 @@ export function PlayPage() {
 
   const resetGame = useCallback(
     (nextMode: PlayMode = mode, nextColor: Color = playerColor) => {
+      drawControllerRef.current?.abort()
+      drawControllerRef.current = null
+      setDrawPending(false)
       setMoves([])
       setViewPly(null)
       setResignedBy(null)
@@ -116,12 +122,26 @@ export function PlayPage() {
       setPendingConfirm(null)
       setGameOverDismissed(false)
       setApiError(null)
-      setMode(nextMode)
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current)
+          if (nextMode === 'clone') next.set('mode', 'clone')
+          else next.delete('mode')
+          return next
+        },
+        { replace: true },
+      )
       setPlayerColor(nextColor)
       if (nextMode === 'clone') setOrientation(nextColor)
     },
-    [mode, playerColor],
+    [mode, playerColor, setSearchParams],
   )
+
+  useEffect(() => () => drawControllerRef.current?.abort(), [])
+
+  useEffect(() => {
+    if (viewState.liveResult) drawControllerRef.current?.abort()
+  }, [viewState.liveResult])
 
   useEffect(() => {
     if (!isCloneTurn || apiError !== null) return
@@ -205,9 +225,23 @@ export function PlayPage() {
     [moves.length],
   )
 
+  const gameOverOpen = viewState.liveResult !== null && !gameOverDismissed
+  const modalOpen =
+    pendingPromotion !== null ||
+    pendingConfirm !== null ||
+    confirmResignOpen ||
+    shortcutsOpen ||
+    gameOverOpen
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (pendingPromotion || pendingConfirm || confirmResignOpen) return
+      if (modalOpen) {
+        if (shortcutsOpen && event.key === '?') {
+          event.preventDefault()
+          setShortcutsOpen(false)
+        }
+        return
+      }
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)) return
 
@@ -236,29 +270,35 @@ export function PlayPage() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [
-    pendingPromotion,
-    pendingConfirm,
-    confirmResignOpen,
-    handleSelectPly,
-    viewState.activePly,
-    moves.length,
-    resetGame,
-  ])
+  }, [modalOpen, shortcutsOpen, handleSelectPly, viewState.activePly, moves.length, resetGame])
 
   const handleOfferDraw = async () => {
-    if (viewState.liveResult || moves.length === 0) return
+    if (viewState.liveResult || moves.length === 0 || drawControllerRef.current) return
     if (mode === 'local') {
       setAgreedDraw(true)
       pushToast('Draw agreed.', 'info')
       return
     }
+    const controller = new AbortController()
+    drawControllerRef.current = controller
+    setDrawPending(true)
     try {
-      const response = await offerDrawToClone(viewState.fen, username || undefined)
+      const response = await offerDrawToClone(
+        viewState.fen,
+        username || undefined,
+        controller.signal,
+      )
+      if (controller.signal.aborted) return
       if (response.accepted) setAgreedDraw(true)
       pushToast(response.message, response.accepted ? 'success' : 'info')
     } catch (err) {
+      if (controller.signal.aborted) return
       pushToast(err instanceof Error ? err.message : 'Draw offer failed.', 'error')
+    } finally {
+      if (drawControllerRef.current === controller) {
+        drawControllerRef.current = null
+        setDrawPending(false)
+      }
     }
   }
 
@@ -464,10 +504,10 @@ export function PlayPage() {
           <button
             type="button"
             className="btn btn-secondary"
-            disabled={viewState.liveResult !== null || moves.length === 0}
+            disabled={viewState.liveResult !== null || moves.length === 0 || drawPending}
             onClick={() => void handleOfferDraw()}
           >
-            Draw
+            {drawPending ? 'Offering draw…' : 'Draw'}
           </button>
           <button
             type="button"
@@ -508,7 +548,7 @@ export function PlayPage() {
 
       <GameOverDialog
         result={viewState.liveResult}
-        open={viewState.liveResult !== null && !gameOverDismissed}
+        open={gameOverOpen}
         onReview={() => navigate('/review', { state: { moves } })}
         onNewGame={() => resetGame()}
         onClose={() => setGameOverDismissed(true)}

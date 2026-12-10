@@ -10,12 +10,18 @@ export function VersionsPage() {
   const { username, selectedVersion, setSelectedVersion } = useActiveUser()
   const { pushToast } = useToast()
 
-  const [data, setData] = useState<VersionsResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<{
+    username: string
+    reloadKey: number
+    data: VersionsResponse | null
+    error: string | null
+  } | null>(null)
   const [updating, setUpdating] = useState(false)
 
   const [reloadKey, setReloadKey] = useState(0)
+  const loading = result?.username !== username || result?.reloadKey !== reloadKey
+  const data = result?.data
+  const error = result?.error
 
   useEffect(() => {
     if (!username) return
@@ -25,13 +31,15 @@ export function VersionsPage() {
       try {
         const res = await getCloneVersions(username)
         if (cancelled) return
-        setData(res)
-        setError(null)
+        setResult({ username, reloadKey, data: res, error: null })
       } catch (err) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unable to load clone versions.')
-      } finally {
-        if (!cancelled) setLoading(false)
+        setResult({
+          username,
+          reloadKey,
+          data: null,
+          error: err instanceof Error ? err.message : 'Unable to load clone versions.',
+        })
       }
     })()
 
@@ -43,7 +51,7 @@ export function VersionsPage() {
   const handlePlayVersion = (version: string) => {
     setSelectedVersion(version)
     pushToast(`Selected clone ${version}.`, 'success')
-    navigate('/play')
+    navigate('/play?mode=clone')
   }
 
   const handleUpdateClone = async () => {
@@ -90,7 +98,6 @@ export function VersionsPage() {
           type="button"
           className="btn btn-primary"
           onClick={() => {
-            setLoading(true)
             setReloadKey((k) => k + 1)
           }}
         >

@@ -10,12 +10,18 @@ import './stats.css'
 
 export function StatsPage() {
   const { username } = useActiveUser()
-  const [stats, setStats] = useState<PlayerStatsResponse | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [result, setResult] = useState<{
+    username: string
+    reloadKey: number
+    data: PlayerStatsResponse | null
+    error: string | null
+  } | null>(null)
   const [activeExample, setActiveExample] = useState<BlunderExample | null>(null)
 
   const [reloadKey, setReloadKey] = useState(0)
+  const loading = result?.username !== username || result?.reloadKey !== reloadKey
+  const stats = result?.data
+  const error = result?.error
 
   useEffect(() => {
     if (!username) return
@@ -25,13 +31,15 @@ export function StatsPage() {
       try {
         const data = await getPlayerStats(username)
         if (cancelled) return
-        setStats(data)
-        setError(null)
+        setResult({ username, reloadKey, data, error: null })
       } catch (err) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unable to load stats.')
-      } finally {
-        if (!cancelled) setLoading(false)
+        setResult({
+          username,
+          reloadKey,
+          data: null,
+          error: err instanceof Error ? err.message : 'Unable to load stats.',
+        })
       }
     })()
 
@@ -72,7 +80,6 @@ export function StatsPage() {
           type="button"
           className="btn btn-primary"
           onClick={() => {
-            setLoading(true)
             setReloadKey((k) => k + 1)
           }}
         >

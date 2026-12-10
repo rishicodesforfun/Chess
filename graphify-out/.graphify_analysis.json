@@ -1,0 +1,357 @@
+{
+  "communities": {
+    "0": [
+      "features_play_gamelogic",
+      "features_play_gamelogic_applymove",
+      "features_play_gamelogic_applyuciorsanmove",
+      "features_play_gamelogic_chessturntocolor",
+      "features_play_gamelogic_clampviewply",
+      "features_play_gamelogic_createchessat",
+      "features_play_gamelogic_getboardviewstate",
+      "features_play_gamelogic_getgameresult",
+      "features_play_gamelogic_getlegaldests",
+      "features_play_gamelogic_getmaterialbalance",
+      "features_play_gamelogic_getstatustext",
+      "features_play_gamelogic_initial_fen",
+      "features_play_gamelogic_ispromotionmove",
+      "features_play_gamelogic_oppositecolor",
+      "features_play_gamelogic_pickdemolegalmove",
+      "features_play_gamelogic_piece_values",
+      "features_play_gamelogic_test",
+      "features_play_gamelogic_test_playmoves",
+      "features_play_gamelogic_tomoverecord",
+      "features_play_gamelogic_topiecetype",
+      "features_play_gamelogic_topromotion",
+      "features_play_movelist",
+      "features_play_movelist_groupmoves",
+      "features_play_movelist_movelist",
+      "features_play_movelist_movelistprops",
+      "features_play_movelist_moverow",
+      "features_play_playpage",
+      "features_play_playpage_playpage",
+      "features_play_playpage_rating_bands",
+      "features_play_shortcutsdialog",
+      "features_play_shortcutsdialog_shortcuts",
+      "features_play_shortcutsdialog_shortcutsdialog",
+      "features_play_shortcutsdialog_shortcutsdialogprops",
+      "features_play_sound",
+      "features_play_sound_getaudiocontext",
+      "features_play_sound_movesoundkind",
+      "features_play_sound_playmovesound",
+      "features_review_reviewpage",
+      "features_review_reviewpage_reviewpage",
+      "types_chess_moverecord"
+    ],
+    "1": [
+      "api_client",
+      "api_client_apierror",
+      "api_client_apierror_constructor",
+      "api_client_apierrorcode",
+      "api_client_cancelclonejob",
+      "api_client_extractdetail",
+      "api_client_getapibaseurl",
+      "api_client_getclonestatus",
+      "api_client_getcloneversions",
+      "api_client_getopponentmove",
+      "api_client_getplayerstats",
+      "api_client_ismockmodeenabled",
+      "api_client_maphttperror",
+      "api_client_offerdrawtoclone",
+      "api_client_requestjson",
+      "api_client_startclonejob",
+      "api_client_test",
+      "api_mocks",
+      "api_mocks_getmockdrawoffer",
+      "api_mocks_getmockjobstatus",
+      "api_mocks_getmockopponentmove",
+      "api_mocks_mock_stats",
+      "api_mocks_mock_versions",
+      "app_progresspage",
+      "features_progress_progresspage",
+      "features_progress_progresspage_progresspage",
+      "features_progress_progresspage_stages",
+      "features_versions_versionspage",
+      "features_versions_versionspage_versionspage",
+      "state_toastcontext_usetoast",
+      "types_api_clonejobstatus",
+      "types_api_drawofferresponse",
+      "types_api_opponentmoveresponse",
+      "types_api_playerstatsresponse",
+      "types_api_versionsresponse"
+    ],
+    "2": [
+      "app",
+      "app_aboutpage",
+      "app_app",
+      "app_notfoundpage",
+      "app_playpage",
+      "app_reviewpage",
+      "app_routefallback",
+      "app_settingspage",
+      "app_statspage",
+      "app_versionspage",
+      "components_errorboundary",
+      "components_errorboundary_errorboundary",
+      "components_errorboundary_errorboundary_componentdidcatch",
+      "components_errorboundary_errorboundary_getderivedstatefromerror",
+      "components_errorboundary_errorboundary_render",
+      "components_errorboundary_errorboundarystate",
+      "features_about_aboutpage",
+      "features_about_aboutpage_aboutpage",
+      "main",
+      "pages_notfoundpage",
+      "pages_notfoundpage_notfoundpage",
+      "state_toastcontext",
+      "state_toastcontext_toastcontext",
+      "state_toastcontext_toastcontextvalue",
+      "state_toastcontext_toastitem",
+      "state_toastcontext_toastprovider",
+      "state_toastcontext_toasttone"
+    ],
+    "3": [
+      "api_client_clearcachedgames",
+      "api_client_deleteclone",
+      "api_client_importclonepayload",
+      "components_confirmdialog",
+      "components_confirmdialog_confirmdialog",
+      "components_confirmdialog_confirmdialogprops",
+      "features_play_gamelogic_boardviewstate",
+      "features_play_gameoverdialog",
+      "features_play_gameoverdialog_gameoverdialog",
+      "features_play_gameoverdialog_gameoverdialogprops",
+      "features_settings_settingspage",
+      "features_settings_settingspage_destructiveaction",
+      "features_settings_settingspage_settingspage",
+      "types_chess",
+      "types_chess_animationspeed",
+      "types_chess_boardtheme",
+      "types_chess_gameendreason",
+      "types_chess_gameresult",
+      "types_chess_materialbalance",
+      "types_chess_orientation",
+      "types_chess_pendingpromotion",
+      "types_chess_pieceset",
+      "types_chess_playmode",
+      "types_chess_themepreference"
+    ],
+    "4": [
+      "features_stats_losseschart",
+      "features_stats_losseschart_losseschart",
+      "features_stats_losseschart_losseschartprops",
+      "features_stats_openingstable",
+      "features_stats_openingstable_openingstable",
+      "features_stats_openingstable_openingstableprops",
+      "features_stats_openingstable_sortkey",
+      "features_stats_statspage",
+      "types_api",
+      "types_api_blunderexample",
+      "types_api_blunderpattern",
+      "types_api_clonestage",
+      "types_api_cloneversioninfo",
+      "types_api_exportedclonepayload",
+      "types_api_funfact",
+      "types_api_openingstat",
+      "types_api_opponentmoverequest",
+      "types_api_terminationbreakdown",
+      "types_chess_ratingband",
+      "types_index"
+    ],
+    "5": [
+      "app_onboardingpage",
+      "components_appshell_appshell",
+      "features_onboarding_onboardingpage",
+      "features_onboarding_onboardingpage_onboardingpage",
+      "features_onboarding_onboardingpage_test",
+      "features_onboarding_validation",
+      "features_onboarding_validation_onboardingvalidationresult",
+      "features_onboarding_validation_test",
+      "features_onboarding_validation_validateonboardingform",
+      "features_stats_statspage_statspage",
+      "state_activeusercontext",
+      "state_activeusercontext_activeusercontext",
+      "state_activeusercontext_activeusercontextvalue",
+      "state_activeusercontext_activeuserprovider",
+      "state_activeusercontext_safeget",
+      "state_activeusercontext_safeset",
+      "state_activeusercontext_useactiveuser",
+      "types_chess_siteplatform"
+    ],
+    "6": [
+      "components_miniboard",
+      "components_miniboard_miniboard",
+      "components_miniboard_miniboardprops",
+      "features_play_playboard",
+      "features_play_playboard_playboard",
+      "features_play_playboard_playboardprops",
+      "state_settingscontext",
+      "state_settingscontext_default_settings",
+      "state_settingscontext_getsystemtheme",
+      "state_settingscontext_readstoredsettings",
+      "state_settingscontext_settingscontext",
+      "state_settingscontext_settingscontextvalue",
+      "state_settingscontext_settingsprovider",
+      "state_settingscontext_usesettings",
+      "state_settingscontext_writestoredsettings",
+      "types_chess_usersettings"
+    ],
+    "7": [
+      "features_play_playercard",
+      "features_play_playercard_glyphs",
+      "features_play_playercard_playercard",
+      "features_play_playercard_playercardprops",
+      "features_play_promotiondialog",
+      "features_play_promotiondialog_options",
+      "features_play_promotiondialog_promotiondialog",
+      "features_play_promotiondialog_promotiondialogprops",
+      "types_chess_color",
+      "types_chess_piecetype",
+      "types_chess_promotionpiece"
+    ],
+    "8": [
+      "components_appshell",
+      "components_appshell_desktop_links",
+      "components_appshell_mobile_links",
+      "components_appshell_navitem",
+      "components_icon",
+      "components_icon_icon",
+      "components_icon_iconname",
+      "components_icon_iconprops",
+      "components_toastviewport",
+      "components_toastviewport_toastviewport"
+    ],
+    "9": [
+      "vite_env_d",
+      "vite_env_d_importmeta",
+      "vite_env_d_importmetaenv"
+    ],
+    "10": [
+      "test_setup"
+    ]
+  },
+  "cohesion": {
+    "0": 0.13205128205128205,
+    "1": 0.14453781512605043,
+    "2": 0.08831908831908832,
+    "3": 0.11594202898550725,
+    "4": 0.15263157894736842,
+    "5": 0.1830065359477124,
+    "6": 0.19166666666666668,
+    "7": 0.2545454545454545,
+    "8": 0.3333333333333333,
+    "9": 0.6666666666666666,
+    "10": 1.0
+  },
+  "gods": [
+    {
+      "id": "features_play_playpage_playpage",
+      "label": "PlayPage()",
+      "degree": 15
+    },
+    {
+      "id": "state_activeusercontext_useactiveuser",
+      "label": "useActiveUser()",
+      "degree": 15
+    },
+    {
+      "id": "api_client_ismockmodeenabled",
+      "label": "isMockModeEnabled()",
+      "degree": 13
+    },
+    {
+      "id": "features_play_gamelogic_getboardviewstate",
+      "label": "getBoardViewState()",
+      "degree": 12
+    },
+    {
+      "id": "api_client_startclonejob",
+      "label": "startCloneJob()",
+      "degree": 11
+    },
+    {
+      "id": "state_settingscontext_usesettings",
+      "label": "useSettings()",
+      "degree": 11
+    },
+    {
+      "id": "state_toastcontext_usetoast",
+      "label": "useToast()",
+      "degree": 11
+    },
+    {
+      "id": "api_client_requestjson",
+      "label": "requestJson()",
+      "degree": 10
+    },
+    {
+      "id": "features_play_gamelogic_createchessat",
+      "label": "createChessAt()",
+      "degree": 8
+    },
+    {
+      "id": "features_play_gamelogic_applyuciorsanmove",
+      "label": "applyUciOrSanMove()",
+      "degree": 8
+    }
+  ],
+  "surprises": [
+    {
+      "source": "ActiveUserProvider()",
+      "target": "isMockModeEnabled()",
+      "source_files": [
+        "state/ActiveUserContext.tsx",
+        "api/client.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "PlayPage()",
+      "target": "getOpponentMove()",
+      "source_files": [
+        "features/play/PlayPage.tsx",
+        "api/client.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "PlayPage()",
+      "target": "offerDrawToClone()",
+      "source_files": [
+        "features/play/PlayPage.tsx",
+        "api/client.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "OnboardingPage()",
+      "target": "startCloneJob()",
+      "source_files": [
+        "features/onboarding/OnboardingPage.tsx",
+        "api/client.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    },
+    {
+      "source": "StatsPage()",
+      "target": "getPlayerStats()",
+      "source_files": [
+        "features/stats/StatsPage.tsx",
+        "api/client.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; bridges separate communities"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

@@ -101,9 +101,8 @@ async function requestJson<T>(
     controller.abort()
   }, timeoutMs)
 
-  let response: Response
   try {
-    response = await fetch(`${baseUrl}${path}`, {
+    const response = await fetch(`${baseUrl}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
@@ -111,44 +110,43 @@ async function requestJson<T>(
         ...init.headers,
       },
     })
-  } catch (error) {
-    window.clearTimeout(timer)
-    externalSignal?.removeEventListener('abort', onExternalAbort)
 
+    let payload: unknown
+    try {
+      payload = await response.json()
+    } catch (error) {
+      if (controller.signal.aborted) throw error
+      if (!response.ok) {
+        throw mapHttpError(response.status, null)
+      }
+      throw new ApiError(
+        'Backend returned an invalid JSON response.',
+        'INVALID_RESPONSE',
+        response.status,
+      )
+    }
+
+    if (!response.ok) {
+      throw mapHttpError(response.status, extractDetail(payload))
+    }
+
+    return payload as T
+  } catch (error) {
     if (timedOut) {
       throw new ApiError('Request timed out waiting for the local backend.', 'TIMEOUT')
     }
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      throw error
+    if (controller.signal.aborted) {
+      throw new DOMException('Request aborted.', 'AbortError')
     }
+    if (error instanceof ApiError) throw error
     throw new ApiError(
       `Cannot reach the local backend at ${baseUrl}. Make sure the FastAPI server is running.`,
       'NETWORK_ERROR',
     )
+  } finally {
+    window.clearTimeout(timer)
+    externalSignal?.removeEventListener('abort', onExternalAbort)
   }
-
-  window.clearTimeout(timer)
-  externalSignal?.removeEventListener('abort', onExternalAbort)
-
-  let payload: unknown
-  try {
-    payload = await response.json()
-  } catch {
-    if (!response.ok) {
-      throw mapHttpError(response.status, null)
-    }
-    throw new ApiError(
-      'Backend returned an invalid JSON response.',
-      'INVALID_RESPONSE',
-      response.status,
-    )
-  }
-
-  if (!response.ok) {
-    throw mapHttpError(response.status, extractDetail(payload))
-  }
-
-  return payload as T
 }
 
 export async function getOpponentMove(
@@ -169,13 +167,18 @@ export async function getOpponentMove(
   return data
 }
 
-export async function offerDrawToClone(fen: string, username?: string): Promise<DrawOfferResponse> {
+export async function offerDrawToClone(
+  fen: string,
+  username?: string,
+  signal?: AbortSignal,
+): Promise<DrawOfferResponse> {
   if (isMockModeEnabled()) {
     return getMockDrawOffer()
   }
   return requestJson<DrawOfferResponse>('/draw-offer', {
     method: 'POST',
     body: JSON.stringify({ fen, username }),
+    signal,
   })
 }
 
