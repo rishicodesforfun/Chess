@@ -9,9 +9,7 @@ import { ActiveUserProvider } from './state/ActiveUserContext'
 import { SettingsProvider } from './state/SettingsContext'
 import { ToastProvider } from './state/ToastContext'
 
-const OnboardingPage = lazy(() =>
-  import('./features/onboarding/OnboardingPage').then((m) => ({ default: m.OnboardingPage })),
-)
+const OnboardingPage = lazy(() => import('./pages/HomePage').then(m => ({ default: m.HomePage })))
 const ProgressPage = lazy(() =>
   import('./features/progress/ProgressPage').then((m) => ({ default: m.ProgressPage })),
 )

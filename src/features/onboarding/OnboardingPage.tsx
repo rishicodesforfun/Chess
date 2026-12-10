@@ -38,6 +38,7 @@ export function OnboardingPage() {
     try {
       await startCloneJob(result.normalizedUsername, platform)
       setUsername(result.normalizedUsername)
+      try { localStorage.setItem('playyourself.job.v1', result.normalizedUsername) } catch { /* Job continues without a saved marker. */ }
       navigate(routes.progress.path, { state: { username: result.normalizedUsername } })
     } catch (err) {
       if (err instanceof ApiError) {

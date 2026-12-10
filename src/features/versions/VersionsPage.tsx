@@ -1,14 +1,18 @@
 import { routes } from '../../config/routes'
 import { copy } from '../../content/copy'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getCloneVersions, startCloneJob } from '../../api/client'
 import { useActiveUser } from '../../state/ActiveUserContext'
 import { useToast } from '../../state/ToastContext'
-import type { VersionsResponse } from '../../types'
+import type { ExportedClonePayload, VersionsResponse } from '../../types'
+
+import { VersionsCompare } from './VersionsCompare'
+import './versions.css'
 
 export function VersionsPage() {
   const navigate = useNavigate()
+  const comparing = useLocation().pathname === routes.compare.path
   const { username, selectedVersion, setSelectedVersion } = useActiveUser()
   const { pushToast } = useToast()
 
@@ -61,6 +65,7 @@ export function VersionsPage() {
     setUpdating(true)
     try {
       await startCloneJob(username, 'lichess')
+      try { localStorage.setItem('playyourself.job.v1', username) } catch { /* Job remains reachable via progress. */ }
       navigate(routes.progress.path, { state: { username } })
     } catch (err) {
       pushToast(err instanceof Error ? err.message : copy.VersionsPage.couldNotStartCloneUpdate, 'error')
@@ -71,7 +76,7 @@ export function VersionsPage() {
 
   if (!username) {
     return (
-      <section className="card" style={{ maxWidth: '540px', margin: 'var(--space-8) auto' }}>
+      <section className="empty-state" style={{ maxWidth: '540px', margin: 'var(--space-8) auto' }}>
         <h1 style={{ marginTop: 0 }}>{copy.VersionsPage.noCloneVersionsYet}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
           {copy.VersionsPage.importYourGamesAndTrainYourFirst}</p>
@@ -83,7 +88,7 @@ export function VersionsPage() {
 
   if (loading) {
     return (
-      <section className="card" aria-busy="true">
+      <section className="empty-state" aria-busy="true"><h1>My Clone</h1>
         <p style={{ margin: 0 }}>{copy.VersionsPage.loadingCloneVersionsFor}{username}{copy.VersionsPage.text}</p>
       </section>
     )
@@ -108,9 +113,18 @@ export function VersionsPage() {
 
   const versions = data?.versions ?? []
   const newGames = data?.newGamesSinceLastTrain ?? 0
+  const exportMetadata = () => {
+    const version = versions.find(v => v.version === selectedVersion) ?? versions.at(-1)
+    if (!version) return
+    const payload: ExportedClonePayload = { formatVersion: 1, username, version: version.version, exportedAt: new Date().toISOString(), metadata: version }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }))
+    const link = document.createElement('a'); link.href = url; link.download = `${username}-${version.version}-metadata.json`; link.click(); URL.revokeObjectURL(url)
+  }
+  if (comparing) return <section className="versions-page"><div className="page-heading"><p className="section-label">MY CLONE</p><h1>Compare versions</h1></div><VersionsCompare versions={versions} /><Link to={routes.versions.path}>View all versions</Link></section>
+
 
   return (
-    <section
+    <section className="versions-page"
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
       aria-label={copy.VersionsPage.cloneVersions}
     >
@@ -171,7 +185,7 @@ export function VersionsPage() {
               return (
                 <div
                   key={ver.version}
-                  className="card"
+                  className="card version-card"
                   style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
                 >
                   <div
@@ -181,7 +195,7 @@ export function VersionsPage() {
                       alignItems: 'center',
                     }}
                   >
-                    <strong style={{ fontSize: 'var(--text-lg)' }}>{ver.version}</strong>
+                    <strong className="clone-label" style={{ fontSize: 'var(--text-lg)' }}>{ver.version}</strong>
                     <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
                       {ver.earlySignal && <span className="tag tag-warning">{copy.VersionsPage.earlySignal}</span>}
                       {isSelected && <span className="tag">{copy.VersionsPage.selected}</span>}
@@ -193,6 +207,7 @@ export function VersionsPage() {
                   >
                     {copy.VersionsPage.gamesUsed}{ver.gamesUsed} {copy.VersionsPage.match}{ver.fineTunedAccuracy.toFixed(1)}{copy.VersionsPage.base}{' '}
                     {ver.baselineAccuracy.toFixed(1)}{copy.VersionsPage.text3}</div>
+                  <time dateTime={ver.createdAt}>Created {new Date(ver.createdAt).toLocaleDateString()}</time>
                   <button
                     type="button"
                     className={idx === versions.length - 1 && newGames < 100 ? 'btn btn-primary' : 'btn btn-secondary'}
@@ -205,53 +220,11 @@ export function VersionsPage() {
             })}
           </div>
 
-          <div className="card">
-            <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>
-              {copy.VersionsPage.versionComparison}</h2>
-            {versions.length < 2 ? (
-              <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                {copy.VersionsPage.notEnoughDataYetTrainV2Once}</p>
-            ) : (
-              <div style={{ overflowX: 'auto' }}>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>{copy.VersionsPage.version}</th>
-                      <th>{copy.VersionsPage.heldOutAccuracy}</th>
-                      <th>{copy.VersionsPage.openingShift}</th>
-                      <th>{copy.VersionsPage.blunderRateGame}</th>
-                      <th>{copy.VersionsPage.signal}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {versions.map((ver) => (
-                      <tr key={ver.version}>
-                        <td>
-                          <strong>{ver.version}</strong>
-                        </td>
-                        <td className="tabular-nums">{ver.fineTunedAccuracy.toFixed(1)}{copy.VersionsPage.text4}</td>
-                        <td>{ver.topOpeningShift ?? '—'}</td>
-                        <td className="tabular-nums">
-                          {ver.blunderRatePerGame !== undefined
-                            ? ver.blunderRatePerGame.toFixed(2)
-                            : '—'}
-                        </td>
-                        <td>
-                          {ver.earlySignal ? (
-                            <span className="tag tag-warning">{copy.VersionsPage.earlySignal}</span>
-                          ) : (
-                            <span className="tag">{copy.VersionsPage.established}</span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+          <div className="tool-section"><h2>Every version is a different you.</h2><p>Compare saved clones without overwriting your past self.</p><Link className="btn btn-secondary" to={routes.compare.path}>Compare versions</Link></div>
+
         </>
       )}
+      <div className="version-transfer"><p>Metadata files contain version details, not trained model weights. Complete clone transfer is coming on Day 10.</p><button className="btn btn-secondary" disabled={!versions.length} onClick={exportMetadata}>Export version metadata</button><Link className="btn btn-secondary" to={`${routes.settings.path}#local-data`}>Import version metadata</Link><Link to={routes.export.path}>Complete clone transfer ? Soon</Link></div>
     </section>
   )
 }

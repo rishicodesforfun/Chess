@@ -1,0 +1,9 @@
+.versions-page { display: grid; gap: var(--space-6); }
+.version-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
+.version-card { border-top: 3px solid var(--clone); }
+.version-card time { font-size: var(--text-xs); color: var(--text-secondary); }
+.clone-label, .clone-badge { color: var(--clone); }.clone-badge { border-color: var(--clone); background: var(--clone-soft); }
+.compare-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 600px; gap: var(--space-5); margin: var(--space-6) 0; }.compare-pickers select { margin-top: var(--space-2); }
+.version-comparison > p { max-width: 62ch; color: var(--text-secondary); }
+.version-transfer { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; border-top: 1px solid var(--border-subtle); padding-top: var(--space-6); }.version-transfer p { width: 100%; margin-top: 0; font-size: var(--text-sm); color: var(--text-secondary); }
+@media (max-width: 480px) { .version-grid { grid-template-columns: 1fr; }.compare-pickers { grid-template-columns: 1fr; }.version-comparison .data-table { min-width: 450px; } }

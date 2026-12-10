@@ -1,4 +1,12 @@
 export const copy = {
+  hub: {
+    welcome: (name: string) => `Welcome back, ${name}.`, subtitle: 'A familiar opponent. Something new to learn.',
+    loading: 'Checking your games and clone?', partialError: 'Some parts of your workspace are unavailable.', loadError: 'Could not load this part of your workspace.', retry: 'Try again',
+    startError: 'Could not start building your clone. Try again.', nextMove: 'YOUR NEXT MOVE', finish: 'Your next opponent is taking shape.', catchUp: 'Your clone can catch up.', meet: 'Meet your current self.', build: 'Build an opponent who knows your moves.',
+    running: 'Your import and training continue on this computer.', ready: (version: string, games: number) => `${version}, learned from ${games} of your games.`, noClone: 'Your games are here. Train a clone when you are ready.', progress: 'View progress', update: 'Update my clone', play: 'Play my clone', buildAction: 'Build my clone', starting: 'Starting?',
+    finding: 'A FINDING FROM YOUR GAMES', opening: (name: string, color: string, games: number) => `Your loss rate in the ${name} as ${color} is this far above your average, across ${games} games.`,
+    noFinding: 'Your next insight is waiting.', noFindingDetail: 'Open Insights to check your analysis or try loading it again.', insights: 'Explore Insights ?', clone: 'MY CLONE', games: 'Games used', created: 'Created', versions: 'View versions ?', noSavedClone: 'No saved clone yet', importAgain: 'Import more games or another player',
+  },
   mirror: {
     openingMoment: 'Your openings', openingHeadline: 'Some openings stay with you.', noOpeningHeadline: 'No opening stands above your average.',
     noOpeningDetail: 'An opening needs at least 10 games before we compare it. Inspect your table to see the available samples.',
