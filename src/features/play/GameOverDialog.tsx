@@ -1,3 +1,5 @@
+import { DialogNavigation } from '../../components/ConfirmDialog'
+import { copy } from '../../content/copy'
 import type { GameResult } from '../../types'
 
 interface GameOverDialogProps {
@@ -15,10 +17,10 @@ export function GameOverDialog({
   onNewGame,
   onClose,
 }: GameOverDialogProps) {
-  if (!open || !result) return null
-
   return (
-    <div
+    <>
+    <DialogNavigation open={open && result !== null} onClose={onClose} />
+    {open && result && <div
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -26,21 +28,18 @@ export function GameOverDialog({
     >
       <div className="modal-card">
         <h2 id="gameover-title" className="modal-title">
-          Game Over
-        </h2>
+          {copy.GameOverDialog.gameOver}</h2>
         <p style={{ margin: 0, fontSize: 'var(--text-base)' }}>{result.label}</p>
         <div className="modal-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>
-            Inspect board
-          </button>
+            {copy.GameOverDialog.inspectBoard}</button>
           <button type="button" className="btn btn-secondary" onClick={onReview}>
-            Review this game
-          </button>
+            {copy.GameOverDialog.reviewThisGame}</button>
           <button type="button" className="btn btn-primary" onClick={onNewGame}>
-            New game
-          </button>
+            {copy.GameOverDialog.newGame}</button>
         </div>
       </div>
-    </div>
+    </div>}
+    </>
   )
 }

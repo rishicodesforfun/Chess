@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Chessground } from '@lichess-org/chessground'
 import type { Api } from '@lichess-org/chessground/api'
 import type { Color, Dests, Key } from '@lichess-org/chessground/types'
@@ -131,7 +132,7 @@ export function PlayBoard({
       ref={elRef}
       className={`play-board board-theme-${settings.boardTheme}${pieceClass}`}
       role="region"
-      aria-label="Chessboard"
+      aria-label={copy.PlayBoard.chessboard}
     />
   )
 }

@@ -1,3 +1,5 @@
+import { routes } from '../../config/routes'
+import { copy } from '../../content/copy'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getCloneVersions, startCloneJob } from '../../api/client'
@@ -38,7 +40,7 @@ export function VersionsPage() {
           username,
           reloadKey,
           data: null,
-          error: err instanceof Error ? err.message : 'Unable to load clone versions.',
+          error: err instanceof Error ? err.message : copy.VersionsPage.unableToLoadCloneVersions,
         })
       }
     })()
@@ -50,8 +52,8 @@ export function VersionsPage() {
 
   const handlePlayVersion = (version: string) => {
     setSelectedVersion(version)
-    pushToast(`Selected clone ${version}.`, 'success')
-    navigate('/play?mode=clone')
+    pushToast(copy.VersionsPage.selectedClone(version), 'success')
+    navigate(`${routes.play.path}?mode=clone`)
   }
 
   const handleUpdateClone = async () => {
@@ -59,9 +61,9 @@ export function VersionsPage() {
     setUpdating(true)
     try {
       await startCloneJob(username, 'lichess')
-      navigate('/progress', { state: { username } })
+      navigate(routes.progress.path, { state: { username } })
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Could not start clone update.', 'error')
+      pushToast(err instanceof Error ? err.message : copy.VersionsPage.couldNotStartCloneUpdate, 'error')
     } finally {
       setUpdating(false)
     }
@@ -70,13 +72,11 @@ export function VersionsPage() {
   if (!username) {
     return (
       <section className="card" style={{ maxWidth: '540px', margin: 'var(--space-8) auto' }}>
-        <h1 style={{ marginTop: 0 }}>No clone versions yet</h1>
+        <h1 style={{ marginTop: 0 }}>{copy.VersionsPage.noCloneVersionsYet}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
-          Import your games and train your first clone to compare versions over time.
-        </p>
-        <Link to="/" className="btn btn-primary">
-          Go to onboarding
-        </Link>
+          {copy.VersionsPage.importYourGamesAndTrainYourFirst}</p>
+        <Link to={routes.home.path} className="btn btn-primary">
+          {copy.VersionsPage.goToOnboarding}</Link>
       </section>
     )
   }
@@ -84,7 +84,7 @@ export function VersionsPage() {
   if (loading) {
     return (
       <section className="card" aria-busy="true">
-        <p style={{ margin: 0 }}>Loading clone versions for {username}…</p>
+        <p style={{ margin: 0 }}>{copy.VersionsPage.loadingCloneVersionsFor}{username}{copy.VersionsPage.text}</p>
       </section>
     )
   }
@@ -92,7 +92,7 @@ export function VersionsPage() {
   if (error) {
     return (
       <section className="card" role="alert">
-        <h1 style={{ marginTop: 0 }}>Could not load versions</h1>
+        <h1 style={{ marginTop: 0 }}>{copy.VersionsPage.couldNotLoadVersions}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>{error}</p>
         <button
           type="button"
@@ -101,8 +101,7 @@ export function VersionsPage() {
             setReloadKey((k) => k + 1)
           }}
         >
-          Retry
-        </button>
+          {copy.VersionsPage.retry}</button>
       </section>
     )
   }
@@ -113,7 +112,7 @@ export function VersionsPage() {
   return (
     <section
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-6)' }}
-      aria-label="Clone versions"
+      aria-label={copy.VersionsPage.cloneVersions}
     >
       <div
         style={{
@@ -125,7 +124,7 @@ export function VersionsPage() {
         }}
       >
         <div>
-          <h1 style={{ margin: 0 }}>Clone versions for {username}</h1>
+          <h1 style={{ margin: 0 }}>{copy.VersionsPage.cloneVersionsFor}{username}</h1>
           <p
             style={{
               margin: 'var(--space-1) 0 0',
@@ -133,9 +132,8 @@ export function VersionsPage() {
               fontSize: 'var(--text-sm)',
             }}
           >
-            Active on board: <strong>{selectedVersion}</strong> ·{' '}
-            <span className="tabular-nums">{newGames}</span> new games since last training
-          </p>
+            {copy.VersionsPage.activeOnBoard}<strong>{selectedVersion}</strong> {copy.VersionsPage.text2}{' '}
+            <span className="tabular-nums">{newGames}</span> {copy.VersionsPage.newGamesSinceLastTraining}</p>
         </div>
 
         {newGames >= 100 && (
@@ -145,20 +143,18 @@ export function VersionsPage() {
             disabled={updating}
             onClick={() => void handleUpdateClone()}
           >
-            {updating ? 'Starting update…' : `Update your clone (${newGames} new games)`}
+            {updating ? copy.VersionsPage.startingUpdate : copy.VersionsPage.updateYourCloneNewGames(newGames)}
           </button>
         )}
       </div>
 
       {versions.length === 0 ? (
         <div className="card">
-          <h2 style={{ marginTop: 0 }}>No saved clone weights</h2>
+          <h2 style={{ marginTop: 0 }}>{copy.VersionsPage.noSavedCloneWeights}</h2>
           <p style={{ color: 'var(--text-secondary)' }}>
-            Train your first clone (v1) to unlock version comparison and “play your past self”.
-          </p>
-          <Link to="/" className="btn btn-primary">
-            Build v1
-          </Link>
+            {copy.VersionsPage.trainYourFirstCloneV1ToUnlock}</p>
+          <Link to={routes.home.path} className="btn btn-primary">
+            {copy.VersionsPage.buildV1}</Link>
         </div>
       ) : (
         <>
@@ -187,23 +183,22 @@ export function VersionsPage() {
                   >
                     <strong style={{ fontSize: 'var(--text-lg)' }}>{ver.version}</strong>
                     <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-                      {ver.earlySignal && <span className="tag tag-warning">Early signal</span>}
-                      {isSelected && <span className="tag">Selected</span>}
+                      {ver.earlySignal && <span className="tag tag-warning">{copy.VersionsPage.earlySignal}</span>}
+                      {isSelected && <span className="tag">{copy.VersionsPage.selected}</span>}
                     </div>
                   </div>
                   <div
                     className="tabular-nums"
                     style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)' }}
                   >
-                    Games used: {ver.gamesUsed} · Match: {ver.fineTunedAccuracy.toFixed(1)}% (base{' '}
-                    {ver.baselineAccuracy.toFixed(1)}%)
-                  </div>
+                    {copy.VersionsPage.gamesUsed}{ver.gamesUsed} {copy.VersionsPage.match}{ver.fineTunedAccuracy.toFixed(1)}{copy.VersionsPage.base}{' '}
+                    {ver.baselineAccuracy.toFixed(1)}{copy.VersionsPage.text3}</div>
                   <button
                     type="button"
-                    className={isSelected ? 'btn btn-secondary' : 'btn btn-primary'}
+                    className={idx === versions.length - 1 && newGames < 100 ? 'btn btn-primary' : 'btn btn-secondary'}
                     onClick={() => handlePlayVersion(ver.version)}
                   >
-                    {isPastSelf ? `Play your past self (${ver.version})` : `Play ${ver.version}`}
+                    {isPastSelf ? copy.VersionsPage.playYourPastSelf(ver.version) : copy.VersionsPage.play(ver.version)}
                   </button>
                 </div>
               )
@@ -212,23 +207,20 @@ export function VersionsPage() {
 
           <div className="card">
             <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>
-              Version comparison
-            </h2>
+              {copy.VersionsPage.versionComparison}</h2>
             {versions.length < 2 ? (
               <p style={{ margin: 0, color: 'var(--text-muted)' }}>
-                Not enough data yet — train v2 once you have 100+ new games to compare accuracy,
-                opening shifts, and blunder rate across versions.
-              </p>
+                {copy.VersionsPage.notEnoughDataYetTrainV2Once}</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th>Version</th>
-                      <th>Held-out accuracy</th>
-                      <th>Opening shift</th>
-                      <th>Blunder rate / game</th>
-                      <th>Signal</th>
+                      <th>{copy.VersionsPage.version}</th>
+                      <th>{copy.VersionsPage.heldOutAccuracy}</th>
+                      <th>{copy.VersionsPage.openingShift}</th>
+                      <th>{copy.VersionsPage.blunderRateGame}</th>
+                      <th>{copy.VersionsPage.signal}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -237,7 +229,7 @@ export function VersionsPage() {
                         <td>
                           <strong>{ver.version}</strong>
                         </td>
-                        <td className="tabular-nums">{ver.fineTunedAccuracy.toFixed(1)}%</td>
+                        <td className="tabular-nums">{ver.fineTunedAccuracy.toFixed(1)}{copy.VersionsPage.text4}</td>
                         <td>{ver.topOpeningShift ?? '—'}</td>
                         <td className="tabular-nums">
                           {ver.blunderRatePerGame !== undefined
@@ -246,9 +238,9 @@ export function VersionsPage() {
                         </td>
                         <td>
                           {ver.earlySignal ? (
-                            <span className="tag tag-warning">Early signal</span>
+                            <span className="tag tag-warning">{copy.VersionsPage.earlySignal}</span>
                           ) : (
-                            <span className="tag">Established</span>
+                            <span className="tag">{copy.VersionsPage.established}</span>
                           )}
                         </td>
                       </tr>

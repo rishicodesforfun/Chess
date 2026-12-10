@@ -1,8 +1,10 @@
+import { routes } from '../../config/routes'
+import { copy } from '../../content/copy'
 import type { Key } from '@lichess-org/chessground/types'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getOpponentMove, offerDrawToClone } from '../../api/client'
-import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ConfirmDialog, DialogNavigation } from '../../components/ConfirmDialog'
 import { Icon } from '../../components/Icon'
 import { useActiveUser } from '../../state/ActiveUserContext'
 import { useSettings } from '../../state/SettingsContext'
@@ -38,6 +40,35 @@ import './play.css'
 
 const RATING_BANDS: RatingBand[] = ['1100', '1300', '1500', '1700', '1900']
 
+interface SavedGame {
+  moves: MoveRecord[]
+  playerColor: Color
+  orientation: Orientation
+  ratingBand: RatingBand
+  viewPly: number | null
+  resignedBy: Color | null
+  agreedDraw: boolean
+  gameOverDismissed: boolean
+}
+
+function readSavedGame(key: string): Partial<SavedGame> {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(key) ?? 'null')
+    if (!saved || !Array.isArray(saved.moves)) return {}
+    createChessAt(INITIAL_FEN, saved.moves)
+    return {
+      moves: saved.moves,
+      playerColor: saved.playerColor === 'black' ? 'black' : 'white',
+      orientation: saved.orientation === 'black' ? 'black' : 'white',
+      ratingBand: RATING_BANDS.includes(saved.ratingBand) ? saved.ratingBand : '1500',
+      viewPly: Number.isInteger(saved.viewPly) ? clampViewPly(saved.viewPly, saved.moves.length) : null,
+      resignedBy: ['white', 'black'].includes(saved.resignedBy) ? saved.resignedBy : null,
+      agreedDraw: saved.agreedDraw === true,
+      gameOverDismissed: saved.gameOverDismissed === true,
+    }
+  } catch { return {} }
+}
+
 export function PlayPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -46,22 +77,35 @@ export function PlayPage() {
   const { pushToast } = useToast()
 
   const mode: PlayMode = searchParams.get('mode') === 'clone' ? 'clone' : 'local'
+  const storageKey = mode === 'local' ? 'playyourself.game.local' : `playyourself.game.clone.${username}.${selectedVersion}`
+  const [saved] = useState(() => readSavedGame(storageKey))
+  const [storageError, setStorageError] = useState(false)
   const drawControllerRef = useRef<AbortController | null>(null)
   const [drawPending, setDrawPending] = useState(false)
-  const [playerColor, setPlayerColor] = useState<Color>('white')
-  const [orientation, setOrientation] = useState<Orientation>('white')
-  const [ratingBand, setRatingBand] = useState<RatingBand>('1500')
-  const [moves, setMoves] = useState<MoveRecord[]>([])
-  const [viewPly, setViewPly] = useState<number | null>(null)
-  const [resignedBy, setResignedBy] = useState<Color | null>(null)
-  const [agreedDraw, setAgreedDraw] = useState(false)
+  const [playerColor, setPlayerColor] = useState<Color>(saved.playerColor ?? 'white')
+  const [orientation, setOrientation] = useState<Orientation>(saved.orientation ?? 'white')
+  const [ratingBand, setRatingBand] = useState<RatingBand>(saved.ratingBand ?? '1500')
+  const [moves, setMoves] = useState<MoveRecord[]>(saved.moves ?? [])
+  const [viewPly, setViewPly] = useState<number | null>(saved.viewPly ?? null)
+  const [resignedBy, setResignedBy] = useState<Color | null>(saved.resignedBy ?? null)
+  const [agreedDraw, setAgreedDraw] = useState(saved.agreedDraw ?? false)
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null)
   const [pendingConfirm, setPendingConfirm] = useState<{ from: Key; to: Key } | null>(null)
   const [confirmResignOpen, setConfirmResignOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
-  const [gameOverDismissed, setGameOverDismissed] = useState(false)
+  const [gameOverDismissed, setGameOverDismissed] = useState(saved.gameOverDismissed ?? false)
   const [apiError, setApiError] = useState<string | null>(null)
   const [retryCount, setRetryCount] = useState(0)
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(storageKey, JSON.stringify({ moves, playerColor, orientation, ratingBand, viewPly, resignedBy, agreedDraw, gameOverDismissed }))
+    } catch {
+      // Report an external storage failure so refresh does not silently lose the game.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStorageError(true)
+    }
+  }, [storageKey, moves, playerColor, orientation, ratingBand, viewPly, resignedBy, agreedDraw, gameOverDismissed])
 
   const viewState = useMemo(
     () => getBoardViewState(INITIAL_FEN, moves, viewPly, resignedBy, agreedDraw),
@@ -75,7 +119,6 @@ export function PlayPage() {
 
   const isCloneTurn =
     mode === 'clone' &&
-    !viewState.isViewingHistory &&
     viewState.liveResult === null &&
     liveTurn !== playerColor
 
@@ -111,6 +154,10 @@ export function PlayPage() {
 
   const resetGame = useCallback(
     (nextMode: PlayMode = mode, nextColor: Color = playerColor) => {
+      if (nextMode !== mode) {
+        const nextKey = nextMode === 'local' ? 'playyourself.game.local' : `playyourself.game.clone.${username}.${selectedVersion}`
+        try { sessionStorage.removeItem(nextKey) } catch { /* The save warning handles unavailable storage. */ }
+      }
       drawControllerRef.current?.abort()
       drawControllerRef.current = null
       setDrawPending(false)
@@ -134,7 +181,7 @@ export function PlayPage() {
       setPlayerColor(nextColor)
       if (nextMode === 'clone') setOrientation(nextColor)
     },
-    [mode, playerColor, setSearchParams],
+    [mode, playerColor, setSearchParams, username, selectedVersion],
   )
 
   useEffect(() => () => drawControllerRef.current?.abort(), [])
@@ -155,7 +202,6 @@ export function PlayPage() {
           const demoMove = pickDemoLegalMove(INITIAL_FEN, snapshot)
           if (!controller.signal.aborted && demoMove) {
             setMoves((prev) => (prev.length === snapshot.length ? [...prev, demoMove] : prev))
-            setViewPly(null)
             playSoundForMove(demoMove)
           }
           return
@@ -177,16 +223,15 @@ export function PlayPage() {
             : applyUciOrSanMove(INITIAL_FEN, snapshot, res.move)
 
         if (!applied) {
-          setApiError(`Backend returned an invalid move: "${res.move}".`)
+          setApiError(copy.PlayPage.backendReturnedAnInvalidMove(res.move))
           return
         }
 
         setMoves((prev) => (prev.length === snapshot.length ? [...prev, applied] : prev))
-        setViewPly(null)
         playSoundForMove(applied)
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return
-        setApiError(err instanceof Error ? err.message : 'Unable to reach the backend.')
+        setApiError(err instanceof Error ? err.message : copy.PlayPage.unableToReachTheBackend)
       }
     })()
 
@@ -276,7 +321,7 @@ export function PlayPage() {
     if (viewState.liveResult || moves.length === 0 || drawControllerRef.current) return
     if (mode === 'local') {
       setAgreedDraw(true)
-      pushToast('Draw agreed.', 'info')
+      pushToast(copy.PlayPage.drawAgreed, 'info')
       return
     }
     const controller = new AbortController()
@@ -293,7 +338,7 @@ export function PlayPage() {
       pushToast(response.message, response.accepted ? 'success' : 'info')
     } catch (err) {
       if (controller.signal.aborted) return
-      pushToast(err instanceof Error ? err.message : 'Draw offer failed.', 'error')
+      pushToast(err instanceof Error ? err.message : copy.PlayPage.drawOfferFailed, 'error')
     } finally {
       if (drawControllerRef.current === controller) {
         drawControllerRef.current = null
@@ -308,11 +353,11 @@ export function PlayPage() {
   const srText = viewState.liveResult
     ? viewState.liveResult.label
     : lastMoveRecord
-      ? `${lastMoveRecord.color} played ${lastMoveRecord.san}. ${viewState.statusText}`
+      ? copy.PlayPage.played(lastMoveRecord.color, lastMoveRecord.san, viewState.statusText)
       : viewState.statusText
 
   return (
-    <section className="play-layout" aria-label="Play chess">
+    <section className="play-layout" aria-label={copy.PlayPage.playChess}>
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {srText}
       </div>
@@ -322,12 +367,12 @@ export function PlayPage() {
           color={topColor}
           name={
             mode === 'clone' && topColor !== playerColor
-              ? `${username || 'Clone'} (${selectedVersion})`
+              ? `${username || copy.clone} (${selectedVersion})`
               : topColor === 'white'
-                ? 'White'
-                : 'Black'
+                ? copy.gameLogic.white
+                : copy.gameLogic.black
           }
-          subtitle={mode === 'clone' && topColor !== playerColor ? `Band ${ratingBand}` : 'Human'}
+          subtitle={mode === 'clone' && topColor !== playerColor ? copy.PlayPage.band(ratingBand) : copy.PlayPage.human}
           captured={
             topColor === 'white'
               ? viewState.material.capturedByWhite
@@ -370,13 +415,13 @@ export function PlayPage() {
           color={bottomColor}
           name={
             mode === 'clone' && bottomColor !== playerColor
-              ? `${username || 'Clone'} (${selectedVersion})`
+              ? `${username || copy.clone} (${selectedVersion})`
               : bottomColor === 'white'
-                ? 'White'
-                : 'Black'
+                ? copy.gameLogic.white
+                : copy.gameLogic.black
           }
           subtitle={
-            mode === 'clone' && bottomColor !== playerColor ? `Band ${ratingBand}` : 'Human'
+            mode === 'clone' && bottomColor !== playerColor ? copy.PlayPage.band(ratingBand) : copy.PlayPage.human
           }
           captured={
             bottomColor === 'white'
@@ -394,18 +439,19 @@ export function PlayPage() {
       </div>
 
       <aside className="play-sidebar">
+        {storageError && <p className="banner banner-warning" role="alert">{copy.storageUnavailable}</p>}
         <div className="sidebar-head">
           <div>
-            <p className="control-label">{mode === 'clone' ? 'Vs Clone' : 'Local board'}</p>
-            <h1 className="sidebar-status">{viewState.statusText}</h1>
+            <p className="control-label">{mode === 'clone' ? copy.PlayPage.vsClone : copy.PlayPage.localBoard}</p>
+            <h1 className="sidebar-status">{viewState.isViewingHistory ? copy.history : viewState.statusText}</h1>
           </div>
           <div className="sidebar-toolbar">
             <button
               type="button"
               className="icon-btn"
               onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
-              aria-label={settings.soundEnabled ? 'Mute sound' : 'Enable sound'}
-              title="Toggle move sounds"
+              aria-label={settings.soundEnabled ? copy.PlayPage.muteSound : copy.PlayPage.enableSound}
+              title={copy.PlayPage.toggleMoveSounds}
             >
               <Icon name={settings.soundEnabled ? 'sound-on' : 'sound-off'} size={18} />
             </button>
@@ -413,8 +459,8 @@ export function PlayPage() {
               type="button"
               className="icon-btn"
               onClick={() => setOrientation((prev) => oppositeColor(prev))}
-              aria-label="Flip board"
-              title="Flip board (F)"
+              aria-label={copy.PlayPage.flipBoard}
+              title={copy.PlayPage.flipBoardF}
             >
               <Icon name="flip" size={18} />
             </button>
@@ -422,8 +468,8 @@ export function PlayPage() {
               type="button"
               className="icon-btn"
               onClick={() => setShortcutsOpen(true)}
-              aria-label="Keyboard shortcuts"
-              title="Keyboard shortcuts (?)"
+              aria-label={copy.PlayPage.keyboardShortcuts}
+              title={copy.PlayPage.keyboardShortcuts2}
             >
               <Icon name="help" size={18} />
             </button>
@@ -433,23 +479,21 @@ export function PlayPage() {
         <div className="clone-controls">
           <div>
             <label htmlFor="play-mode" className="control-label">
-              Opponent
-            </label>
+              {copy.PlayPage.opponent}</label>
             <select
               id="play-mode"
               className="select"
               value={mode}
               onChange={(e) => resetGame(e.target.value as PlayMode, playerColor)}
             >
-              <option value="local">Local 2-player</option>
-              <option value="clone">Your clone ({selectedVersion})</option>
+              <option value="local">{copy.PlayPage.local2Player}</option>
+              <option value="clone">{username ? copy.PlayPage.yourClone : copy.PlayPage.genericClone}{selectedVersion}{copy.PlayPage.text}</option>
             </select>
           </div>
 
           <div>
             <label htmlFor="rating-band" className="control-label">
-              Clone band
-            </label>
+              {copy.PlayPage.cloneBand}</label>
             <select
               id="rating-band"
               className="select tabular-nums"
@@ -459,7 +503,7 @@ export function PlayPage() {
             >
               {RATING_BANDS.map((band) => (
                 <option key={band} value={band}>
-                  ~{band}
+                  {copy.PlayPage.text2}{band}
                 </option>
               ))}
             </select>
@@ -469,12 +513,11 @@ export function PlayPage() {
         {viewState.isViewingHistory && (
           <div className="banner banner-info" style={{ borderRadius: 0 }}>
             <span>
-              Viewing move <strong className="tabular-nums">{viewState.activePly}</strong> of{' '}
+              {copy.PlayPage.viewingMove}<strong className="tabular-nums">{viewState.activePly}</strong> {copy.PlayPage.of}{' '}
               <strong className="tabular-nums">{moves.length}</strong>
             </span>
             <button type="button" className="btn btn-secondary" onClick={() => setViewPly(null)}>
-              Live
-            </button>
+              {copy.returnLive}</button>
           </div>
         )}
 
@@ -489,8 +532,7 @@ export function PlayPage() {
                 setRetryCount((c) => c + 1)
               }}
             >
-              Retry
-            </button>
+              {copy.PlayPage.retry}</button>
           </div>
         )}
 
@@ -499,33 +541,34 @@ export function PlayPage() {
         <div className="sidebar-actions">
           <button type="button" className="btn btn-primary" onClick={() => resetGame()}>
             <Icon name="plus" size={16} />
-            <span>New</span>
+            <span>{copy.newGame}</span>
           </button>
           <button
             type="button"
             className="btn btn-secondary"
-            disabled={viewState.liveResult !== null || moves.length === 0 || drawPending}
+            disabled={viewState.isViewingHistory || viewState.liveResult !== null || moves.length === 0 || drawPending}
             onClick={() => void handleOfferDraw()}
           >
-            {drawPending ? 'Offering draw…' : 'Draw'}
+            {drawPending ? copy.PlayPage.offeringDraw : copy.offerDraw}
           </button>
           <button
             type="button"
             className="btn btn-danger"
-            disabled={viewState.liveResult !== null || moves.length === 0}
+            disabled={viewState.isViewingHistory || viewState.liveResult !== null || moves.length === 0}
             onClick={() => setConfirmResignOpen(true)}
           >
             <Icon name="flag" size={16} />
-            <span>Resign</span>
+            <span>{copy.PlayPage.resign}</span>
           </button>
         </div>
       </aside>
 
+      <DialogNavigation open={pendingPromotion !== null} onClose={() => setPendingPromotion(null)} />
       <ConfirmDialog
         open={confirmResignOpen}
-        title="Resign this game?"
-        description="This will end the current game and award the win to your opponent."
-        confirmLabel="Resign"
+        title={copy.PlayPage.resignThisGame}
+        description={copy.PlayPage.thisWillEndTheCurrentGameAnd}
+        confirmLabel={copy.PlayPage.resign}
         destructive
         onConfirm={() => {
           setResignedBy(mode === 'clone' ? playerColor : liveTurn)
@@ -536,9 +579,9 @@ export function PlayPage() {
 
       <ConfirmDialog
         open={pendingConfirm !== null}
-        title="Confirm move"
-        description={pendingConfirm ? `Play ${pendingConfirm.from} to ${pendingConfirm.to}?` : ''}
-        confirmLabel="Confirm"
+        title={copy.PlayPage.confirmMove}
+        description={pendingConfirm ? copy.PlayPage.playTo(pendingConfirm.from, pendingConfirm.to) : ''}
+        confirmLabel={copy.PlayPage.confirm}
         onConfirm={() => {
           if (pendingConfirm) commitMove(pendingConfirm.from, pendingConfirm.to)
           setPendingConfirm(null)
@@ -549,7 +592,7 @@ export function PlayPage() {
       <GameOverDialog
         result={viewState.liveResult}
         open={gameOverOpen}
-        onReview={() => navigate('/review', { state: { moves } })}
+        onReview={() => navigate(routes.review.path, { state: { moves } })}
         onNewGame={() => resetGame()}
         onClose={() => setGameOverDismissed(true)}
       />
@@ -558,3 +601,4 @@ export function PlayPage() {
     </section>
   )
 }
+

@@ -72,7 +72,7 @@ textarea:focus-visible {
 }
 
 .app-header-inner {
-  max-width: 1320px;
+  max-width: var(--content-width);
   margin: 0 auto;
   min-height: 60px;
   padding: var(--space-2) var(--space-4);
@@ -91,7 +91,7 @@ textarea:focus-visible {
   font-weight: 700;
   font-size: var(--text-lg);
   letter-spacing: -0.02em;
-  min-height: 44px;
+  min-height: var(--control-height);
 }
 
 .brand-accent {
@@ -169,7 +169,7 @@ textarea:focus-visible {
 .app-main {
   flex: 1;
   width: 100%;
-  max-width: 1320px;
+  max-width: var(--content-width);
   margin: 0 auto;
   padding: var(--space-6) var(--space-4);
 }
@@ -192,7 +192,7 @@ textarea:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
   border: 1px solid transparent;
@@ -255,8 +255,8 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--control-height);
+  min-height: var(--control-height);
   padding: var(--space-2);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
@@ -278,7 +278,7 @@ textarea:focus-visible {
 .input,
 .select {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-strong);
@@ -352,7 +352,7 @@ textarea:focus-visible {
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
-  background: rgba(0, 0, 0, 0.65);
+  background: var(--overlay-backdrop);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -443,7 +443,7 @@ textarea:focus-visible {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: var(--space-half);
     min-height: 48px;
     border-radius: var(--radius-md);
     color: var(--text-secondary);
@@ -461,4 +461,34 @@ textarea:focus-visible {
   .toast-viewport {
     bottom: calc(var(--space-12) + var(--space-6));
   }
+}
+
+/* Page orientation and contextual destinations */
+.page-navigation { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-4); margin-bottom: var(--space-6); }
+.breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-size: var(--text-sm); color: var(--text-secondary); }
+.breadcrumbs a, .text-link, .feature-links a { color: var(--accent); text-underline-offset: var(--space-1); }
+.breadcrumbs a::after { content: '/'; margin-left: var(--space-2); color: var(--text-muted); }
+.feature-links { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin-top: var(--space-10); padding: var(--space-5) 0; border-top: 1px solid var(--border-subtle); font-size: var(--text-sm); }
+.feature-links a { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); }
+.privacy-note { color: var(--text-secondary); font-size: var(--text-sm); margin: 0; }
+.placeholder-page { max-width: 640px; margin: var(--space-8) auto; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.placeholder-page h1, .placeholder-page p { margin: 0; }
+.user-pill { max-width: 180px; min-width: 0; }
+.user-pill span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.banner { flex-wrap: wrap; }
+.modal-card { max-height: calc(100dvh - var(--space-8)); overflow-y: auto; }
+.board-column, .play-sidebar, .player-identity, .stats-page, .review-layout > * { min-width: 0; }
+.player-name { overflow-wrap: anywhere; }
+@media (max-width: 1000px) {
+  .desktop-nav .nav-link { padding: var(--space-2); }
+  .desktop-nav .nav-link svg { display: none; }
+}
+@media (max-width: 480px) {
+  .app-header-inner { flex-wrap: wrap; gap: var(--space-2); }
+  .header-actions { margin-left: auto; }
+  .user-pill { max-width: 120px; padding: var(--space-1) var(--space-2); }
+  .brand-link { font-size: var(--text-base); }
+  .card { padding: var(--space-4); }
+  .page-navigation { margin-bottom: var(--space-4); }
+  .feature-links { flex-direction: column; gap: var(--space-1); }
 }

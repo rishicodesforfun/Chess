@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import type { Color, PieceType } from '../../types'
 
 const GLYPHS: Record<PieceType, { white: string; black: string }> = {
@@ -41,7 +42,7 @@ export function PlayerCard({
 
       <div className="player-meta">
         {captured.length > 0 && (
-          <span className="captured-list" aria-label={`Captured pieces: ${captured.length}`}>
+          <span className="captured-list" aria-label={copy.PlayerCard.capturedPieces(captured.length)}>
             {captured.map((piece, idx) => (
               <span key={`${piece}-${idx}`} aria-hidden="true">
                 {GLYPHS[piece][capturedColor]}
@@ -52,15 +53,15 @@ export function PlayerCard({
         {advantage > 0 && (
           <span
             className="material-adv tabular-nums"
-            aria-label={`Material advantage +${advantage}`}
+            aria-label={copy.PlayerCard.materialAdvantage(advantage)}
           >
-            +{advantage}
+            {copy.PlayerCard.text}{advantage}
           </span>
         )}
         {isThinking ? (
-          <span className="turn-pill is-thinking">Thinking…</span>
+          <span className="turn-pill is-thinking">{copy.PlayerCard.thinking}</span>
         ) : isTurn ? (
-          <span className="turn-pill">To move</span>
+          <span className="turn-pill">{copy.PlayerCard.toMove}</span>
         ) : null}
       </div>
     </div>

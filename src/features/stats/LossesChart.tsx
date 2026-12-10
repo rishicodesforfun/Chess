@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import type { TerminationBreakdown } from '../../types'
 
 interface LossesChartProps {
@@ -6,25 +7,25 @@ interface LossesChartProps {
 
 export function LossesChart({ losses }: LossesChartProps) {
   const rows = [
-    { id: 'resignation', label: 'Resignation', count: losses.resignation, color: 'var(--accent)' },
-    { id: 'checkmate', label: 'Checkmate', count: losses.checkmate, color: 'var(--status-danger)' },
+    { id: 'resignation', label: copy.LossesChart.resignation, count: losses.resignation, color: 'var(--accent)' },
+    { id: 'checkmate', label: copy.LossesChart.checkmate, count: losses.checkmate, color: 'var(--status-danger)' },
     {
       id: 'time',
-      label: 'Time forfeit',
+      label: copy.LossesChart.timeForfeit,
       count: losses.timeForfeit,
       color: 'var(--status-warning)',
-      note: `${losses.timeForfeitFinePosition} fine pos / ${losses.timeForfeitBadPosition} bad pos`,
+      note: copy.LossesChart.finePosBadPos(losses.timeForfeitFinePosition, losses.timeForfeitBadPosition),
     },
-    { id: 'other', label: 'Other', count: losses.other, color: 'var(--text-muted)' },
+    { id: 'other', label: copy.LossesChart.other, count: losses.other, color: 'var(--text-muted)' },
   ]
 
   const total = rows.reduce((sum, item) => sum + item.count, 0)
 
   return (
     <div className="card">
-      <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>How you lose</h2>
+      <h2 style={{ margin: '0 0 var(--space-3)', fontSize: 'var(--text-lg)' }}>{copy.LossesChart.howYouLose}</h2>
       {total === 0 ? (
-        <p style={{ margin: 0, color: 'var(--text-muted)' }}>No loss records available yet.</p>
+        <p style={{ margin: 0, color: 'var(--text-muted)' }}>{copy.LossesChart.noLossRecordsAvailableYet}</p>
       ) : (
         <>
           <svg
@@ -32,7 +33,7 @@ export function LossesChart({ losses }: LossesChartProps) {
             height="32"
             viewBox="0 0 400 32"
             role="img"
-            aria-label={`Loss breakdown: Resignation ${losses.resignation}, Checkmate ${losses.checkmate}, Time forfeit ${losses.timeForfeit}, Other ${losses.other}`}
+            aria-label={copy.LossesChart.lossBreakdownResignationCheckmateTimeForfeitOther(losses.resignation, losses.checkmate, losses.timeForfeit, losses.other)}
             style={{ borderRadius: 'var(--radius-sm)', overflow: 'hidden', display: 'block' }}
           >
             {(() => {
@@ -51,10 +52,10 @@ export function LossesChart({ losses }: LossesChartProps) {
           <table className="data-table" style={{ marginTop: 'var(--space-4)' }}>
             <thead>
               <tr>
-                <th>Termination</th>
-                <th>Losses</th>
-                <th>Share</th>
-                <th>Details</th>
+                <th>{copy.LossesChart.termination}</th>
+                <th>{copy.LossesChart.losses}</th>
+                <th>{copy.LossesChart.share}</th>
+                <th>{copy.LossesChart.details}</th>
               </tr>
             </thead>
             <tbody>
@@ -75,7 +76,7 @@ export function LossesChart({ losses }: LossesChartProps) {
                     {row.label}
                   </td>
                   <td className="tabular-nums">{row.count}</td>
-                  <td className="tabular-nums">{((row.count / total) * 100).toFixed(1)}%</td>
+                  <td className="tabular-nums">{((row.count / total) * 100).toFixed(1)}{copy.LossesChart.text}</td>
                   <td style={{ color: 'var(--text-secondary)' }}>{row.note ?? '—'}</td>
                 </tr>
               ))}

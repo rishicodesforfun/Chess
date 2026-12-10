@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import type { Dests, Key } from '@lichess-org/chessground/types'
 import { Chess, type Move, type Square } from 'chess.js'
 import type {
@@ -169,14 +170,14 @@ export function getGameResult(
     return {
       winner,
       reason: 'resignation',
-      label: `${winner === 'white' ? 'White' : 'Black'} wins by resignation`,
+      label: copy.gameLogic.winsByResignation(winner === 'white' ? copy.gameLogic.white : copy.gameLogic.black),
     }
   }
   if (agreedDraw) {
     return {
       winner: 'draw',
       reason: 'draw_agreement',
-      label: 'Draw by agreement',
+      label: copy.gameLogic.drawByAgreement,
     }
   }
   if (chess.isCheckmate()) {
@@ -184,39 +185,39 @@ export function getGameResult(
     return {
       winner,
       reason: 'checkmate',
-      label: `Checkmate — ${winner === 'white' ? 'White' : 'Black'} wins`,
+      label: copy.gameLogic.checkmateWins(winner === 'white' ? copy.gameLogic.white : copy.gameLogic.black),
     }
   }
   if (chess.isStalemate()) {
-    return { winner: 'draw', reason: 'stalemate', label: 'Draw by stalemate' }
+    return { winner: 'draw', reason: 'stalemate', label: copy.gameLogic.drawByStalemate }
   }
   if (chess.isThreefoldRepetition()) {
     return {
       winner: 'draw',
       reason: 'threefold_repetition',
-      label: 'Draw by threefold repetition',
+      label: copy.gameLogic.drawByThreefoldRepetition,
     }
   }
   if (chess.isInsufficientMaterial()) {
     return {
       winner: 'draw',
       reason: 'insufficient_material',
-      label: 'Draw by insufficient material',
+      label: copy.gameLogic.drawByInsufficientMaterial,
     }
   }
   if (chess.isDrawByFiftyMoves()) {
-    return { winner: 'draw', reason: 'fifty_move_rule', label: 'Draw by 50-move rule' }
+    return { winner: 'draw', reason: 'fifty_move_rule', label: copy.gameLogic.drawBy50MoveRule }
   }
   if (chess.isDraw()) {
-    return { winner: 'draw', reason: 'draw', label: 'Draw' }
+    return { winner: 'draw', reason: 'draw', label: copy.gameLogic.draw }
   }
   return null
 }
 
 export function getStatusText(chess: Chess, result: GameResult | null): string {
   if (result) return result.label
-  const side = chess.turn() === 'w' ? 'White' : 'Black'
-  return `${side} to move${chess.inCheck() ? ' — check' : ''}`
+  const side = chess.turn() === 'w' ? copy.gameLogic.white : copy.gameLogic.black
+  return copy.gameLogic.toMove(side, chess.inCheck() ? ' — check' : '')
 }
 
 export function clampViewPly(targetPly: number, totalMoves: number): number | null {

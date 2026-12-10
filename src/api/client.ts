@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import type {
   CloneJobStatus,
   DrawOfferResponse,
@@ -65,19 +66,19 @@ function extractDetail(payload: unknown): string | null {
 function mapHttpError(status: number, detail: string | null): ApiError {
   if (status === 404) {
     return new ApiError(
-      detail ?? 'Player or resource was not found on the backend.',
+      detail ?? copy.client.playerOrResourceWasNotFoundOn,
       'USER_NOT_FOUND',
       status,
     )
   }
   if (status === 429) {
     return new ApiError(
-      detail ?? 'Rate limit reached. Please wait a moment and try again.',
+      detail ?? copy.client.rateLimitReachedPleaseWaitAMoment,
       'RATE_LIMITED',
       status,
     )
   }
-  return new ApiError(detail ?? `Backend returned HTTP ${status}.`, 'SERVER_ERROR', status)
+  return new ApiError(detail ?? copy.client.backendReturnedHTTP(status), 'SERVER_ERROR', status)
 }
 
 async function requestJson<T>(
@@ -120,7 +121,7 @@ async function requestJson<T>(
         throw mapHttpError(response.status, null)
       }
       throw new ApiError(
-        'Backend returned an invalid JSON response.',
+        copy.client.backendReturnedAnInvalidJSONResponse,
         'INVALID_RESPONSE',
         response.status,
       )
@@ -133,14 +134,14 @@ async function requestJson<T>(
     return payload as T
   } catch (error) {
     if (timedOut) {
-      throw new ApiError('Request timed out waiting for the local backend.', 'TIMEOUT')
+      throw new ApiError(copy.client.requestTimedOutWaitingForTheLocal, 'TIMEOUT')
     }
     if (controller.signal.aborted) {
       throw new DOMException('Request aborted.', 'AbortError')
     }
     if (error instanceof ApiError) throw error
     throw new ApiError(
-      `Cannot reach the local backend at ${baseUrl}. Make sure the FastAPI server is running.`,
+      copy.client.cannotReachTheLocalBackendAtMake(baseUrl),
       'NETWORK_ERROR',
     )
   } finally {
@@ -162,7 +163,7 @@ export async function getOpponentMove(
     15_000,
   )
   if (!data || (typeof data.move !== 'string' && !(data.from && data.to))) {
-    throw new ApiError('Backend response did not include a legal move.', 'INVALID_RESPONSE')
+    throw new ApiError(copy.client.backendResponseDidNotIncludeALegal, 'INVALID_RESPONSE')
   }
   return data
 }

@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import type { SitePlatform } from '../../types'
 
 const LICHESS_USERNAME_RE = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|[-_](?=[a-zA-Z0-9])){1,19}$/
@@ -18,7 +19,7 @@ export function validateOnboardingForm(
     return {
       valid: false,
       normalizedUsername: trimmed,
-      error: 'Chess.com import is coming soon. Please select Lichess.',
+      error: copy.validation.chessComImportIsComingSoonPlease,
     }
   }
 
@@ -26,7 +27,7 @@ export function validateOnboardingForm(
     return {
       valid: false,
       normalizedUsername: '',
-      error: 'Enter your Lichess username to continue.',
+      error: copy.validation.enterYourLichessUsernameToContinue,
     }
   }
 
@@ -34,7 +35,7 @@ export function validateOnboardingForm(
     return {
       valid: false,
       normalizedUsername: trimmed,
-      error: 'Lichess usernames must be between 2 and 20 characters.',
+      error: copy.validation.lichessUsernamesMustBeBetween2And,
     }
   }
 
@@ -43,7 +44,7 @@ export function validateOnboardingForm(
       valid: false,
       normalizedUsername: trimmed,
       error:
-        'Use only letters, numbers, hyphens, or underscores (no spaces or special characters).',
+        copy.validation.useOnlyLettersNumbersHyphensOrUnderscores,
     }
   }
 

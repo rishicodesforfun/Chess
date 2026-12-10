@@ -1,4 +1,5 @@
-import { useEffect } from 'react'
+import { copy } from '../../content/copy'
+import { DialogNavigation } from '../../components/ConfirmDialog'
 
 interface ShortcutsDialogProps {
   open: boolean
@@ -6,27 +7,18 @@ interface ShortcutsDialogProps {
 }
 
 const SHORTCUTS = [
-  { key: '← / →', action: 'Step backward / forward in move list' },
-  { key: 'Home / End', action: 'Jump to start or live position' },
-  { key: 'F', action: 'Flip board orientation' },
-  { key: 'N', action: 'Start a new game' },
-  { key: '?', action: 'Toggle this shortcuts dialog' },
+  { key: '← / →', action: copy.ShortcutsDialog.stepBackwardForwardInMoveList },
+  { key: copy.homeEndKeys, action: copy.ShortcutsDialog.jumpToStartOrLivePosition },
+  { key: 'F', action: copy.ShortcutsDialog.flipBoardOrientation },
+  { key: 'N', action: copy.ShortcutsDialog.startANewGame },
+  { key: '?', action: copy.ShortcutsDialog.toggleThisShortcutsDialog },
 ]
 
 export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
-
-  if (!open) return null
-
   return (
-    <div
+    <>
+    <DialogNavigation open={open} onClose={onClose} />
+    {open && <div
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
@@ -34,8 +26,7 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
     >
       <div className="modal-card">
         <h2 id="shortcuts-title" className="modal-title">
-          Keyboard Shortcuts
-        </h2>
+          {copy.ShortcutsDialog.keyboardShortcuts}</h2>
         <dl className="shortcuts-list">
           {SHORTCUTS.map((item) => (
             <div key={item.key} className="shortcut-row">
@@ -48,10 +39,10 @@ export function ShortcutsDialog({ open, onClose }: ShortcutsDialogProps) {
         </dl>
         <div className="modal-actions">
           <button type="button" className="btn btn-primary" onClick={onClose}>
-            Close
-          </button>
+            {copy.ShortcutsDialog.close}</button>
         </div>
       </div>
-    </div>
+    </div>}
+    </>
   )
 }

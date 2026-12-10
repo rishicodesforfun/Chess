@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { useMemo, useState } from 'react'
 import type { OpeningStat } from '../../types'
 
@@ -43,65 +44,61 @@ export function OpeningsTable({ openings, overallLossRate }: OpeningsTableProps)
           gap: 'var(--space-2)',
         }}
       >
-        <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>Losing openings</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{copy.OpeningsTable.losingOpenings}</h2>
         <span className="tag tabular-nums">
-          Overall loss rate: {(overallLossRate * 100).toFixed(1)}%
-        </span>
+          {copy.OpeningsTable.overallLossRate}{(overallLossRate * 100).toFixed(1)}{copy.OpeningsTable.text}</span>
       </div>
 
       <div className="table-controls" style={{ marginTop: 'var(--space-4)' }}>
         <div>
           <label htmlFor="opening-color" className="control-label">
-            Colour
-          </label>
+            {copy.OpeningsTable.colour}</label>
           <select
             id="opening-color"
             className="select"
             value={colorFilter}
             onChange={(e) => setColorFilter(e.target.value as 'all' | 'white' | 'black')}
           >
-            <option value="all">All colours</option>
-            <option value="white">White</option>
-            <option value="black">Black</option>
+            <option value="all">{copy.OpeningsTable.allColours}</option>
+            <option value="white">{copy.OpeningsTable.white}</option>
+            <option value="black">{copy.OpeningsTable.black}</option>
           </select>
         </div>
         <div>
           <label htmlFor="opening-min-games" className="control-label">
-            Minimum games
-          </label>
+            {copy.OpeningsTable.minimumGames}</label>
           <select
             id="opening-min-games"
             className="select tabular-nums"
             value={minGames}
             onChange={(e) => setMinGames(Number(e.target.value))}
           >
-            <option value={10}>10+ games</option>
-            <option value={20}>20+ games</option>
-            <option value={30}>30+ games</option>
+            <option value={10}>{copy.OpeningsTable.step10Games}</option>
+            <option value={20}>{copy.OpeningsTable.step20Games}</option>
+            <option value={30}>{copy.OpeningsTable.step30Games}</option>
           </select>
         </div>
       </div>
 
       {filtered.length === 0 ? (
         <p style={{ color: 'var(--text-muted)', margin: 0 }}>
-          No openings match the current filter ({minGames}+ games).
-        </p>
+          {copy.OpeningsTable.noOpeningsMatchTheCurrentFilter}{minGames}{copy.OpeningsTable.games}</p>
       ) : (
         <div className="table-scroll">
           <table className="data-table">
             <thead>
               <tr>
-                <th>Opening</th>
-                <th>Colour</th>
+                <th>{copy.OpeningsTable.opening}</th>
+                <th>{copy.OpeningsTable.colour2}</th>
                 <th>
                   <button type="button" className="sort-btn" onClick={() => toggleSort('games')}>
-                    Games {sortBy === 'games' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                    {copy.OpeningsTable.games2}{sortBy === 'games' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </button>
                 </th>
-                <th>W / D / L</th>
+                <th>{copy.OpeningsTable.wDL}</th>
                 <th>
                   <button type="button" className="sort-btn" onClick={() => toggleSort('lossRate')}>
-                    Loss % {sortBy === 'lossRate' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                    {copy.OpeningsTable.loss}{sortBy === 'lossRate' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </button>
                 </th>
                 <th>
@@ -110,7 +107,7 @@ export function OpeningsTable({ openings, overallLossRate }: OpeningsTableProps)
                     className="sort-btn"
                     onClick={() => toggleSort('lossDelta')}
                   >
-                    Vs avg {sortBy === 'lossDelta' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
+                    {copy.OpeningsTable.vsAvg}{sortBy === 'lossDelta' ? (sortDir === 'desc' ? '↓' : '↑') : ''}
                   </button>
                 </th>
               </tr>
@@ -133,13 +130,13 @@ export function OpeningsTable({ openings, overallLossRate }: OpeningsTableProps)
                     <td style={{ textTransform: 'capitalize' }}>{row.color}</td>
                     <td className="tabular-nums">{row.games}</td>
                     <td className="tabular-nums">
-                      {row.wins} / {row.draws} / {row.losses}
+                      {row.wins} {copy.OpeningsTable.text2}{row.draws} {copy.OpeningsTable.text2}{row.losses}
                     </td>
-                    <td className="tabular-nums">{(row.lossRate * 100).toFixed(1)}%</td>
+                    <td className="tabular-nums">{(row.lossRate * 100).toFixed(1)}{copy.OpeningsTable.text3}</td>
                     <td className="tabular-nums">
                       <span className={row.lossDelta > 0 ? 'tag tag-warning' : 'tag'}>
                         {sign}
-                        {deltaPct}% {row.lossDelta > 0 ? 'worse' : 'better'}
+                        {deltaPct}{copy.OpeningsTable.text}{row.lossDelta > 0 ? copy.worse : copy.better}
                       </span>
                     </td>
                   </tr>

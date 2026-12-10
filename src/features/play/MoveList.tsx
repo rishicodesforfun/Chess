@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 import { Icon } from '../../components/Icon'
 import type { MoveRecord } from '../../types'
 
@@ -33,14 +34,14 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
 
   return (
     <div className="move-list-wrap">
-      <div className="move-nav" role="toolbar" aria-label="Move history navigation">
+      <div className="move-nav" role="toolbar" aria-label={copy.MoveList.moveHistoryNavigation}>
         <button
           type="button"
           className="icon-btn"
           onClick={() => onSelectPly(0)}
           disabled={!canBack}
-          aria-label="First position"
-          title="First position (Home)"
+          aria-label={copy.MoveList.firstPosition}
+          title={copy.MoveList.firstPositionHome}
         >
           <Icon name="chevrons-left" size={16} />
         </button>
@@ -49,8 +50,8 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
           className="icon-btn"
           onClick={() => onSelectPly(activePly - 1)}
           disabled={!canBack}
-          aria-label="Previous move"
-          title="Previous move (Left arrow)"
+          aria-label={copy.MoveList.previousMove}
+          title={copy.MoveList.previousMoveLeftArrow}
         >
           <Icon name="chevron-left" size={16} />
         </button>
@@ -59,8 +60,8 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
           className="icon-btn"
           onClick={() => onSelectPly(activePly + 1)}
           disabled={!canForward}
-          aria-label="Next move"
-          title="Next move (Right arrow)"
+          aria-label={copy.MoveList.nextMove}
+          title={copy.MoveList.nextMoveRightArrow}
         >
           <Icon name="chevron-right" size={16} />
         </button>
@@ -69,27 +70,27 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
           className="icon-btn"
           onClick={() => onSelectPly(totalPlies)}
           disabled={!canForward}
-          aria-label="Live position"
-          title="Live position (End)"
+          aria-label={copy.MoveList.livePosition}
+          title={copy.MoveList.livePositionEnd}
         >
           <Icon name="chevrons-right" size={16} />
         </button>
       </div>
 
-      <ol className="move-list" aria-label="Move list">
+      <ol className="move-list" aria-label={copy.MoveList.moveList}>
         {rows.length === 0 ? (
-          <li className="empty-moves">No moves yet. Play a move on the board.</li>
+          <li className="empty-moves">{copy.MoveList.noMovesYetPlayAMoveOn}</li>
         ) : (
           rows.map((row) => {
             const blackMove = row.black
             return (
               <li key={row.moveNumber} className="move-row">
-                <span className="move-num tabular-nums">{row.moveNumber}.</span>
+                <span className="move-num tabular-nums">{row.moveNumber}{copy.MoveList.text}</span>
                 <button
                   type="button"
                   className={`move-btn mono${activePly === row.white.ply ? ' is-active' : ''}`}
                   onClick={() => onSelectPly(row.white.ply)}
-                  aria-label={`Move ${row.moveNumber} White ${row.white.san}`}
+                  aria-label={copy.MoveList.moveWhite(row.moveNumber, row.white.san)}
                   aria-current={activePly === row.white.ply ? 'step' : undefined}
                 >
                   {row.white.san}
@@ -99,7 +100,7 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
                     type="button"
                     className={`move-btn mono${activePly === blackMove.ply ? ' is-active' : ''}`}
                     onClick={() => onSelectPly(blackMove.ply)}
-                    aria-label={`Move ${row.moveNumber} Black ${blackMove.san}`}
+                    aria-label={copy.MoveList.moveBlack(row.moveNumber, blackMove.san)}
                     aria-current={activePly === blackMove.ply ? 'step' : undefined}
                   >
                     {blackMove.san}

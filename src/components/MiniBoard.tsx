@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { Chessground } from '@lichess-org/chessground'
 import type { Api } from '@lichess-org/chessground/api'
 import type { Color } from '@lichess-org/chessground/types'
@@ -17,7 +18,7 @@ interface MiniBoardProps {
 export function MiniBoard({
   fen,
   orientation = 'white',
-  label = 'Position preview',
+  label = copy.MiniBoard.positionPreview,
 }: MiniBoardProps) {
   const elRef = useRef<HTMLDivElement>(null)
   const apiRef = useRef<Api | null>(null)

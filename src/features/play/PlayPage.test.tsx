@@ -25,8 +25,9 @@ const api = vi.hoisted(() => ({
 vi.mock('../../api/client', () => api)
 vi.mock('./sound', () => ({ playMoveSound: vi.fn() }))
 vi.mock('./PlayBoard', () => ({
-  PlayBoard: ({ onMove, disabled }: PlayBoardProps) => (
+  PlayBoard: ({ onMove, disabled, fen }: PlayBoardProps) => (
     <div>
+      <output data-testid="board-fen">{fen}</output>
       {(['e2e4', 'f2f3', 'e7e5', 'g2g4', 'd8h4'] as const).map((move) => (
         <button
           key={move}
@@ -53,6 +54,7 @@ function renderPage(children: ReactNode = <PlayPage />, entry = '/play') {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   localStorage.clear()
   localStorage.setItem('playyourself.username.v1', 'alice')
   api.getOpponentMove.mockResolvedValue({ move: 'e7e5' })
@@ -115,10 +117,10 @@ describe('Pending draw offers', () => {
     renderPage(<PlayPage />, '/play?mode=clone')
     fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
     await screen.findByRole('heading', { name: 'White to move' })
-    fireEvent.click(screen.getByRole('button', { name: 'Draw' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Offer draw' }))
     expect(screen.getByRole('button', { name: 'Offering draw…' })).toBeDisabled()
     const signal = api.offerDrawToClone.mock.calls[0][2] as AbortSignal
-    fireEvent.click(screen.getByRole('button', { name: 'New' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Start new game' }))
     expect(signal.aborted).toBe(true)
     await act(async () => resolveOffer({ accepted: true, message: 'Accepted' }))
     expect(screen.queryByRole('dialog', { name: 'Game Over' })).not.toBeInTheDocument()
@@ -130,7 +132,7 @@ describe('Pending draw offers', () => {
     renderPage(<PlayPage />, '/play?mode=clone')
     fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
     await screen.findByRole('heading', { name: 'White to move' })
-    fireEvent.click(screen.getByRole('button', { name: 'Draw' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Offer draw' }))
     expect(await screen.findByRole('dialog', { name: 'Game Over' })).toHaveTextContent(
       'Draw by agreement',
     )
@@ -141,7 +143,7 @@ describe('Pending draw offers', () => {
     const { unmount } = renderPage(<PlayPage />, '/play?mode=clone')
     fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
     await screen.findByRole('heading', { name: 'White to move' })
-    fireEvent.click(screen.getByRole('button', { name: 'Draw' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Offer draw' }))
     const signal = api.offerDrawToClone.mock.calls[0][2] as AbortSignal
     unmount()
     expect(signal.aborted).toBe(true)
@@ -172,5 +174,37 @@ describe('Modal keyboard shortcuts', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Inspect board' }))
     fireEvent.keyDown(window, { key: 'n' })
     expect(screen.getByRole('heading', { name: 'White to move' })).toBeInTheDocument()
+  })
+})
+
+
+describe('Live game and history', () => {
+  it('keeps live moves while browsing with buttons and arrow keys', () => {
+    renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
+    fireEvent.click(screen.getByRole('button', { name: 'e7e5' }))
+    const liveFen = screen.getByTestId('board-fen').textContent
+    fireEvent.click(screen.getByRole('button', { name: 'Previous move' }))
+    expect(screen.getByRole('button', { name: 'e2e4' })).toBeDisabled()
+    expect(screen.getByTestId('board-fen').textContent).not.toBe(liveFen)
+    fireEvent.keyDown(window, { key: 'Home' })
+    expect(screen.getByRole('button', { name: 'First position' })).toBeDisabled()
+    fireEvent.keyDown(window, { key: 'ArrowRight' })
+    fireEvent.click(screen.getByRole('button', { name: 'Return to live game' }))
+    expect(screen.getByTestId('board-fen')).toHaveTextContent(liveFen!)
+    expect(screen.getAllByRole('button', { name: /Move 1 (White|Black)/ })).toHaveLength(2)
+    fireEvent.keyDown(window, { key: 'ArrowLeft' })
+    fireEvent.click(screen.getByRole('button', { name: 'Live position' }))
+    expect(screen.getByTestId('board-fen')).toHaveTextContent(liveFen!)
+  })
+
+  it('restores the game after leaving Play or refreshing', () => {
+    const first = renderPage()
+    fireEvent.click(screen.getByRole('button', { name: 'e2e4' }))
+    const liveFen = screen.getByTestId('board-fen').textContent
+    first.unmount()
+    renderPage()
+    expect(screen.getByTestId('board-fen')).toHaveTextContent(liveFen!)
+    expect(screen.getByRole('button', { name: 'Move 1 White e4' })).toBeInTheDocument()
   })
 })

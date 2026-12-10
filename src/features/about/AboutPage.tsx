@@ -1,3 +1,4 @@
+import { copy } from '../../content/copy'
 export function AboutPage() {
   return (
     <section
@@ -8,31 +9,25 @@ export function AboutPage() {
         flexDirection: 'column',
         gap: 'var(--space-5)',
       }}
-      aria-label="About and licence"
+      aria-label={copy.AboutPage.aboutAndLicence}
     >
       <div className="card">
-        <h1 style={{ marginTop: 0 }}>About Play Yourself</h1>
+        <h1 style={{ marginTop: 0 }}>{copy.AboutPage.aboutPlayYourself}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
-          Play Yourself is a local-first chess app that downloads your rated games, fine-tunes a
-          human-like model on your moves, and lets you play against past and current versions of
-          yourself.
-        </p>
+          {copy.AboutPage.playYourselfIsALocalFirstChess}</p>
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>Privacy &amp; local storage</h2>
+        <h2 style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>{copy.AboutPage.privacyLocalStorage}</h2>
         <p style={{ margin: 0, color: 'var(--text-secondary)' }}>
-          Your games, SQLite database, Stockfish evaluation cache, and fine-tuned model weights stay
-          on this computer. No games are uploaded to any third-party cloud service.
-        </p>
+          {copy.AboutPage.yourGamesSQLiteDatabaseStockfishEvaluationCache}</p>
       </div>
 
       <div className="card">
-        <h2 style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>Licence &amp; credits</h2>
+        <h2 style={{ marginTop: 0, fontSize: 'var(--text-lg)' }}>{copy.AboutPage.licenceCredits}</h2>
         <p style={{ color: 'var(--text-secondary)' }}>
-          Licensed under{' '}
-          <strong>GNU General Public License v3.0 or later (GPL-3.0-or-later)</strong>.
-        </p>
+          {copy.AboutPage.licensedUnder}{' '}
+          <strong>{copy.AboutPage.gNUGeneralPublicLicenseV30Or}</strong>{copy.AboutPage.text}</p>
         <ul
           style={{
             margin: 0,
@@ -44,18 +39,13 @@ export function AboutPage() {
           }}
         >
           <li>
-            <strong>@lichess-org/chessground</strong> — interactive chessboard UI (GPL-3.0-or-later)
-          </li>
+            <strong>{copy.AboutPage.lichessOrgChessground}</strong> {copy.AboutPage.interactiveChessboardUIGPL30Or}</li>
           <li>
-            <strong>chess.js</strong> — move generation and rule validation (BSD-2-Clause)
-          </li>
+            <strong>{copy.AboutPage.chessJs}</strong> {copy.AboutPage.moveGenerationAndRuleValidationBSD2}</li>
           <li>
-            <strong>Maia</strong> — open-weight human-like chess neural network
-          </li>
+            <strong>{copy.AboutPage.maia}</strong> {copy.AboutPage.openWeightHumanLikeChessNeuralNetwork}</li>
           <li>
-            <strong>Stockfish</strong> — open-source chess engine used for blunder detection
-            (GPL-3.0)
-          </li>
+            <strong>{copy.AboutPage.stockfish}</strong> {copy.AboutPage.openSourceChessEngineUsedForBlunder}</li>
         </ul>
       </div>
     </section>

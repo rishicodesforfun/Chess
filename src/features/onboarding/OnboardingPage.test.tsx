@@ -18,7 +18,7 @@ describe('OnboardingPage', () => {
 
     expect(screen.getByRole('radio', { name: /Chess\.com/i })).toBeDisabled()
 
-    await user.click(screen.getByRole('button', { name: /Build my clone/i }))
+    await user.click(screen.getByRole('button', { name: /Start building my clone/i }))
     expect(screen.getByRole('alert')).toHaveTextContent('Enter your Lichess username to continue.')
   })
 })

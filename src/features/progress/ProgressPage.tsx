@@ -1,3 +1,5 @@
+import { routes } from '../../config/routes'
+import { copy } from '../../content/copy'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { cancelCloneJob, getCloneStatus, startCloneJob } from '../../api/client'
@@ -7,10 +9,10 @@ import type { CloneJobStatus, CloneStage } from '../../types'
 import './progress.css'
 
 const STAGES: Array<{ id: CloneStage; label: string }> = [
-  { id: 'fetching_games', label: 'Fetching games' },
-  { id: 'analysing', label: 'Analysing' },
-  { id: 'training', label: 'Training your clone' },
-  { id: 'ready', label: 'Ready' },
+  { id: 'fetching_games', label: copy.ProgressPage.fetchingGames },
+  { id: 'analysing', label: copy.ProgressPage.analysing },
+  { id: 'training', label: copy.ProgressPage.trainingYourClone },
+  { id: 'ready', label: copy.ProgressPage.ready },
 ]
 
 export function ProgressPage() {
@@ -36,10 +38,10 @@ export function ProgressPage() {
         const next = await getCloneStatus(username, step)
         if (cancelled) return
         setStatus(next)
-        setError(next.stage === 'failed' ? (next.error ?? 'Job failed.') : null)
+        setError(next.stage === 'failed' ? (next.error ?? copy.ProgressPage.jobFailed) : null)
       } catch (err) {
         if (cancelled) return
-        setError(err instanceof Error ? err.message : 'Unable to check progress.')
+        setError(err instanceof Error ? err.message : copy.ProgressPage.unableToCheckProgress)
       }
     }
 
@@ -74,13 +76,11 @@ export function ProgressPage() {
     return (
       <section className="progress-wrap">
         <div className="card">
-          <h1 style={{ marginTop: 0 }}>No import in progress</h1>
+          <h1 style={{ marginTop: 0 }}>{copy.ProgressPage.noImportInProgress}</h1>
           <p style={{ color: 'var(--text-secondary)' }}>
-            Enter a Lichess username on the onboarding page to start building your clone.
-          </p>
-          <Link to="/" className="btn btn-primary">
-            Go to onboarding
-          </Link>
+            {copy.ProgressPage.enterALichessUsernameOnTheOnboarding}</p>
+          <Link to={routes.home.path} className="btn btn-primary">
+            {copy.ProgressPage.goToOnboarding}</Link>
         </div>
       </section>
     )
@@ -94,10 +94,10 @@ export function ProgressPage() {
   const handleCancel = async () => {
     try {
       await cancelCloneJob(username)
-      pushToast('Clone job cancelled.', 'info')
-      navigate('/')
+      pushToast(copy.ProgressPage.cloneJobCancelled, 'info')
+      navigate(routes.home.path)
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Could not cancel job.', 'error')
+      pushToast(err instanceof Error ? err.message : copy.ProgressPage.couldNotCancelJob, 'error')
     }
   }
 
@@ -108,20 +108,21 @@ export function ProgressPage() {
       const restarted = await startCloneJob(username, 'lichess')
       setStatus(restarted)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Retry failed.')
+      setError(err instanceof Error ? err.message : copy.ProgressPage.retryFailed)
     }
   }
 
   return (
-    <section className="progress-wrap" aria-label="Import and training progress">
+    <section className="progress-wrap" aria-label={copy.ProgressPage.importAndTrainingProgress}>
+      {status?.stage !== 'ready' && status?.stage !== 'failed' && <p className="banner banner-info" role="status">{copy.background}</p>}
       <div
         className="card"
         style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}
       >
         <div>
-          <h1 style={{ margin: 0 }}>Building clone for {username}</h1>
+          <h1 style={{ margin: 0 }}>{copy.ProgressPage.buildingCloneFor}{username}</h1>
           <p style={{ margin: 'var(--space-1) 0 0', color: 'var(--text-secondary)' }}>
-            {status?.message ?? 'Connecting to local backend…'}
+            {status?.message ?? copy.ProgressPage.connectingToLocalBackend}
           </p>
         </div>
 
@@ -135,13 +136,13 @@ export function ProgressPage() {
                   : ''
             return (
               <li key={stage.id} className={`step-item ${cls}`}>
-                {idx + 1}. {stage.label}
+                {idx + 1}{copy.ProgressPage.text}{stage.label}
               </li>
             )
           })}
         </ol>
 
-        <div>
+        {status && <div>
           <div
             style={{
               display: 'flex',
@@ -150,8 +151,8 @@ export function ProgressPage() {
               marginBottom: 'var(--space-1)',
             }}
           >
-            <span>Progress</span>
-            <span className="tabular-nums">{percent}%</span>
+            <span>{copy.ProgressPage.progress}</span>
+            <span className="tabular-nums">{percent}{copy.ProgressPage.text2}</span>
           </div>
           <div
             className="progress-track"
@@ -159,15 +160,15 @@ export function ProgressPage() {
             aria-valuenow={percent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Clone training progress"
+            aria-label={copy.ProgressPage.cloneTrainingProgress}
           >
             <div className="progress-fill" style={{ width: `${percent}%` }} />
           </div>
-        </div>
+        </div>}
 
         {activeFact && (
           <div className="fact-box" aria-live="polite">
-            <div className="fact-label">While you wait · {activeFact.label}</div>
+            <div className="fact-label">{copy.ProgressPage.whileYouWait}{activeFact.label}</div>
             <p className="fact-value tabular-nums">{activeFact.value}</p>
             {activeFact.detail && (
               <p
@@ -187,24 +188,20 @@ export function ProgressPage() {
           <div className="banner banner-danger" role="alert">
             <span>{error}</span>
             <button type="button" className="btn btn-secondary" onClick={() => void handleRetry()}>
-              Retry
-            </button>
+              {copy.ProgressPage.retry}</button>
           </div>
         )}
 
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
           {status?.stage === 'ready' ? (
-            <Link to="/play?mode=clone" className="btn btn-primary">
-              Play your clone
-            </Link>
+            <Link to={`${routes.play.path}?mode=clone`} className="btn btn-primary">
+              {copy.ProgressPage.playYourClone}</Link>
           ) : (
             <button type="button" className="btn btn-secondary" onClick={() => void handleCancel()}>
-              Cancel
-            </button>
+              {copy.ProgressPage.cancel}</button>
           )}
-          <Link to="/stats" className="btn btn-ghost">
-            View stats
-          </Link>
+          <Link to={routes.stats.path} className="btn btn-ghost">
+            {copy.ProgressPage.viewStats}</Link>
         </div>
       </div>
     </section>

@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom'
+import { routes } from '../../config/routes'
+import { copy } from '../../content/copy'
 import { useState, type ChangeEvent } from 'react'
 import { clearCachedGames, deleteClone, importClonePayload } from '../../api/client'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
@@ -29,42 +32,17 @@ export function SettingsPage() {
     try {
       if (pendingAction === 'clear_cache') {
         await clearCachedGames(targetUser)
-        pushToast('Cached games cleared.', 'success')
+        pushToast(copy.SettingsPage.cachedGamesCleared, 'success')
       } else {
         await deleteClone(targetUser, selectedVersion)
-        pushToast(`Deleted clone ${selectedVersion}.`, 'success')
+        pushToast(copy.SettingsPage.deletedClone(selectedVersion), 'success')
       }
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Action failed.', 'error')
+      pushToast(err instanceof Error ? err.message : copy.SettingsPage.actionFailed, 'error')
     } finally {
       setBusy(false)
       setPendingAction(null)
     }
-  }
-
-  const handleExportClone = () => {
-    const payload: ExportedClonePayload = {
-      formatVersion: 1,
-      username: username || 'local_player',
-      version: selectedVersion,
-      exportedAt: new Date().toISOString(),
-      metadata: {
-        version: selectedVersion,
-        createdAt: new Date().toISOString(),
-        gamesUsed: 0,
-        baselineAccuracy: 0,
-        fineTunedAccuracy: 0,
-        earlySignal: true,
-      },
-    }
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${payload.username}-${selectedVersion}.clone.json`
-    link.click()
-    URL.revokeObjectURL(url)
-    pushToast('Exported clone metadata file.', 'success')
   }
 
   const handleImportClone = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -76,13 +54,13 @@ export function SettingsPage() {
       const text = await file.text()
       const parsed = JSON.parse(text) as Partial<ExportedClonePayload>
       if (parsed.formatVersion !== 1 || !parsed.username || !parsed.version) {
-        pushToast('Invalid clone export file format.', 'error')
+        pushToast(copy.SettingsPage.invalidCloneExportFileFormat, 'error')
         return
       }
       await importClonePayload(parsed as ExportedClonePayload)
-      pushToast(`Imported clone ${parsed.username} (${parsed.version}).`, 'success')
+      pushToast(copy.SettingsPage.importedClone(parsed.username, parsed.version), 'success')
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : 'Could not import clone file.', 'error')
+      pushToast(err instanceof Error ? err.message : copy.SettingsPage.couldNotImportCloneFile, 'error')
     }
   }
 
@@ -95,9 +73,9 @@ export function SettingsPage() {
         flexDirection: 'column',
         gap: 'var(--space-5)',
       }}
-      aria-label="Settings"
+      aria-label={copy.SettingsPage.settings}
     >
-      <h1 style={{ margin: 0 }}>Settings</h1>
+      <h1 style={{ margin: 0 }}>{copy.SettingsPage.settings}</h1>
 
       <div
         className="card"
@@ -109,65 +87,61 @@ export function SettingsPage() {
       >
         <div>
           <label htmlFor="pref-theme" className="form-label">
-            Theme
-          </label>
+            {copy.SettingsPage.theme}</label>
           <select
             id="pref-theme"
             className="select"
             value={settings.theme}
             onChange={(e) => updateSettings({ theme: e.target.value as ThemePreference })}
           >
-            <option value="system">System default</option>
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
+            <option value="system">{copy.SettingsPage.systemDefault}</option>
+            <option value="dark">{copy.SettingsPage.dark}</option>
+            <option value="light">{copy.SettingsPage.light}</option>
           </select>
         </div>
 
         <div>
           <label htmlFor="pref-board" className="form-label">
-            Board theme
-          </label>
+            {copy.SettingsPage.boardTheme}</label>
           <select
             id="pref-board"
             className="select"
             value={settings.boardTheme}
             onChange={(e) => updateSettings({ boardTheme: e.target.value as BoardTheme })}
           >
-            <option value="brown">Classic brown</option>
-            <option value="green">Tournament green</option>
-            <option value="blue">Slate blue</option>
-            <option value="ic">Neutral grey</option>
+            <option value="brown">{copy.SettingsPage.classicBrown}</option>
+            <option value="green">{copy.SettingsPage.tournamentGreen}</option>
+            <option value="blue">{copy.SettingsPage.slateBlue}</option>
+            <option value="ic">{copy.SettingsPage.neutralGrey}</option>
           </select>
         </div>
 
         <div>
           <label htmlFor="pref-pieces" className="form-label">
-            Piece style
-          </label>
+            {copy.SettingsPage.pieceStyle}</label>
           <select
             id="pref-pieces"
             className="select"
             value={settings.pieceSet}
             onChange={(e) => updateSettings({ pieceSet: e.target.value as PieceSet })}
           >
-            <option value="cburnett">Cburnett (Lichess)</option>
-            <option value="alpha">Cburnett high-contrast</option>
+            <option value="cburnett">{copy.SettingsPage.cburnettLichess}</option>
+            <option value="alpha">{copy.SettingsPage.cburnettHighContrast}</option>
           </select>
         </div>
 
         <div>
           <label htmlFor="pref-anim" className="form-label">
-            Animation speed
-          </label>
+            {copy.SettingsPage.animationSpeed}</label>
           <select
             id="pref-anim"
             className="select"
             value={settings.animationSpeed}
             onChange={(e) => updateSettings({ animationSpeed: e.target.value as AnimationSpeed })}
           >
-            <option value="normal">Normal</option>
-            <option value="fast">Fast</option>
-            <option value="off">Off</option>
+            <option value="normal">{copy.SettingsPage.normal}</option>
+            <option value="fast">{copy.SettingsPage.fast}</option>
+            <option value="off">{copy.SettingsPage.off}</option>
           </select>
         </div>
       </div>
@@ -184,7 +158,7 @@ export function SettingsPage() {
             checked={settings.soundEnabled}
             onChange={(e) => updateSettings({ soundEnabled: e.target.checked })}
           />
-          <span>Play move, capture, and check sounds</span>
+          <span>{copy.SettingsPage.playMoveCaptureAndCheckSounds}</span>
         </label>
 
         <label
@@ -195,7 +169,7 @@ export function SettingsPage() {
             checked={settings.confirmMoves}
             onChange={(e) => updateSettings({ confirmMoves: e.target.checked })}
           />
-          <span>Ask for confirmation before committing a move</span>
+          <span>{copy.SettingsPage.askForConfirmationBeforeCommittingAMove}</span>
         </label>
 
         <label
@@ -206,7 +180,7 @@ export function SettingsPage() {
             checked={settings.showCoordinates}
             onChange={(e) => updateSettings({ showCoordinates: e.target.checked })}
           />
-          <span>Show board rank and file coordinates</span>
+          <span>{copy.SettingsPage.showBoardRankAndFileCoordinates}</span>
         </label>
 
         <label
@@ -217,13 +191,12 @@ export function SettingsPage() {
             checked={settings.reducedMotion}
             onChange={(e) => updateSettings({ reducedMotion: e.target.checked })}
           />
-          <span>Reduced motion (disables transitions and board animations)</span>
+          <span>{copy.SettingsPage.reducedMotionDisablesTransitionsAndBoardAnimations}</span>
         </label>
 
         <div style={{ marginTop: 'var(--space-2)' }}>
           <button type="button" className="btn btn-secondary" onClick={resetSettings}>
-            Reset preferences
-          </button>
+            {copy.SettingsPage.resetPreferences}</button>
         </div>
       </div>
 
@@ -231,14 +204,13 @@ export function SettingsPage() {
         className="card"
         style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
       >
-        <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>Data management</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{copy.SettingsPage.dataManagement}</h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
-          <button type="button" className="btn btn-secondary" onClick={handleExportClone}>
-            Export clone
-          </button>
+          <Link className="btn btn-secondary" to={routes.export.path}>
+            {routes.export.label} <span className="tag">{copy.soon}</span>
+          </Link>
           <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
-            Import clone
-            <input
+            {copy.SettingsPage.importClone}<input
               type="file"
               accept=".json,application/json"
               className="sr-only"
@@ -251,16 +223,14 @@ export function SettingsPage() {
             disabled={busy}
             onClick={() => setPendingAction('clear_cache')}
           >
-            Clear cached games
-          </button>
+            {copy.SettingsPage.clearCachedGames}</button>
           <button
             type="button"
             className="btn btn-danger"
             disabled={busy}
             onClick={() => setPendingAction('delete_clone')}
           >
-            Delete clone ({selectedVersion})
-          </button>
+            {copy.SettingsPage.deleteClone}{selectedVersion}{copy.SettingsPage.text}</button>
         </div>
       </div>
 
@@ -268,15 +238,15 @@ export function SettingsPage() {
         open={pendingAction !== null}
         title={
           pendingAction === 'clear_cache'
-            ? 'Clear cached games?'
-            : `Delete clone ${selectedVersion}?`
+            ? copy.SettingsPage.clearCachedGames2
+            : copy.SettingsPage.deleteClone2(selectedVersion)
         }
         description={
           pendingAction === 'clear_cache'
-            ? 'This removes locally cached Lichess games and Stockfish evaluations for the active player.'
-            : 'This permanently deletes the selected clone weights folder on disk.'
+            ? copy.SettingsPage.thisRemovesLocallyCachedLichessGamesAnd
+            : copy.SettingsPage.thisPermanentlyDeletesTheSelectedCloneWeights
         }
-        confirmLabel={pendingAction === 'clear_cache' ? 'Clear cache' : 'Delete clone'}
+        confirmLabel={pendingAction === 'clear_cache' ? copy.SettingsPage.clearCache : copy.SettingsPage.deleteClone3}
         destructive
         onConfirm={() => void handleConfirmDestructive()}
         onCancel={() => setPendingAction(null)}

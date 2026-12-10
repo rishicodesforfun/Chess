@@ -1,5 +1,8 @@
+import { PlaceholderPage } from './pages/PlaceholderPage'
 import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { routes, routeList } from './config/routes'
+import { copy } from './content/copy'
 import { AppShell } from './components/AppShell'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { ActiveUserProvider } from './state/ActiveUserContext'
@@ -37,7 +40,7 @@ const NotFoundPage = lazy(() =>
 function RouteFallback() {
   return (
     <div className="card" aria-busy="true">
-      <p style={{ margin: 0, color: 'var(--text-secondary)' }}>Loading view…</p>
+      <p style={{ margin: 0, color: 'var(--text-secondary)' }}>{copy.App.loadingView}</p>
     </div>
   )
 }
@@ -52,14 +55,23 @@ export function App() {
               <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   <Route element={<AppShell />}>
-                    <Route path="/" element={<OnboardingPage />} />
-                    <Route path="/progress" element={<ProgressPage />} />
-                    <Route path="/play" element={<PlayPage />} />
-                    <Route path="/stats" element={<StatsPage />} />
-                    <Route path="/versions" element={<VersionsPage />} />
-                    <Route path="/review" element={<ReviewPage />} />
-                    <Route path="/settings" element={<SettingsPage />} />
-                    <Route path="/about" element={<AboutPage />} />
+                    <Route path={routes.home.path} element={<OnboardingPage />} />
+                    <Route path={routes.progress.path} element={<ProgressPage />} />
+                    <Route path={routes.play.path} element={<PlayPage />} />
+                    <Route path={routes.stats.path} element={<StatsPage />} />
+                    <Route path={routes.versions.path} element={<VersionsPage />} />
+                    <Route path={routes.review.path} element={<ReviewPage />} />
+                    <Route path={routes.settings.path} element={<SettingsPage />} />
+                    <Route path={routes.about.path} element={<AboutPage />} />
+                    {routeList.filter((route) => route.status === 'placeholder').map((route) => (
+                      <Route key={route.path} path={route.path} element={<PlaceholderPage />} />
+                    ))}
+                    {[routes.facts, routes.openings, routes.losses, routes.blunders].map((route) => (
+                      <Route key={route.path} path={route.path} element={<StatsPage />} />
+                    ))}
+                    {[routes.past, routes.update].map((route) => (
+                      <Route key={route.path} path={route.path} element={<VersionsPage />} />
+                    ))}
                     <Route path="*" element={<NotFoundPage />} />
                   </Route>
                 </Routes>

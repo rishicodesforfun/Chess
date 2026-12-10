@@ -1,3 +1,5 @@
+import { routes } from '../../config/routes'
+import { copy } from '../../content/copy'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ApiError, startCloneJob } from '../../api/client'
@@ -31,12 +33,12 @@ export function OnboardingPage() {
     try {
       await startCloneJob(result.normalizedUsername, platform)
       setUsername(result.normalizedUsername)
-      navigate('/progress', { state: { username: result.normalizedUsername } })
+      navigate(routes.progress.path, { state: { username: result.normalizedUsername } })
     } catch (err) {
       if (err instanceof ApiError) {
         setSubmitError(err.message)
       } else {
-        setSubmitError('Unexpected error starting clone job.')
+        setSubmitError(copy.OnboardingPage.unexpectedErrorStartingCloneJob)
       }
     } finally {
       setSubmitting(false)
@@ -44,22 +46,21 @@ export function OnboardingPage() {
   }
 
   return (
-    <section className="onboarding-wrap" aria-label="Onboarding">
+    <section className="onboarding-wrap" aria-label={copy.OnboardingPage.onboarding}>
       <div className="onboarding-pitch">
-        <h1>Play against a clone of yourself</h1>
-        <div className="pitch-lines">
-          <p style={{ margin: 0 }}>1. Fetch your rated Lichess games locally to this computer.</p>
-          <p style={{ margin: 0 }}>2. Fine-tune a human-like Maia model on your actual moves.</p>
-          <p style={{ margin: 0 }}>
-            3. Play your clone and spot the openings and blunders costing you games.
-          </p>
-        </div>
+        <p className="eyebrow">{copy.OnboardingPage.playYourself}</p>
+        <h1>{copy.headline}</h1>
+        <p className="onboarding-subline">{copy.subline}</p>
+        <h2 className="control-label">{copy.how}</h2>
+        <ol className="how-it-works">
+          {copy.steps.map((step) => <li key={step}>{step}</li>)}
+        </ol>
       </div>
 
       <form className="card onboarding-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
         <div>
-          <span className="form-label">Chess site</span>
-          <div className="site-picker" role="radiogroup" aria-label="Chess site">
+          <span className="form-label">{copy.OnboardingPage.chessSite}</span>
+          <div className="site-picker" role="radiogroup" aria-label={copy.OnboardingPage.chessSite}>
             <button
               type="button"
               role="radio"
@@ -67,8 +68,8 @@ export function OnboardingPage() {
               className={`site-option${platform === 'lichess' ? ' is-selected' : ''}`}
               onClick={() => setPlatform('lichess')}
             >
-              <strong>Lichess</strong>
-              <span className="site-meta">Public rated games</span>
+              <strong>{copy.OnboardingPage.lichess}</strong>
+              <span className="site-meta">{copy.OnboardingPage.publicRatedGames}</span>
             </button>
 
             <button
@@ -77,24 +78,23 @@ export function OnboardingPage() {
               aria-checked={false}
               disabled
               className="site-option"
-              title="Chess.com support is planned after Day 10"
+              title={copy.OnboardingPage.chessComSupportIsPlannedAfterDay}
             >
-              <strong>Chess.com</strong>
-              <span className="site-meta">Coming soon</span>
+              <strong>{copy.OnboardingPage.chessCom}</strong>
+              <span className="site-meta">{copy.OnboardingPage.comingSoon}</span>
             </button>
           </div>
         </div>
 
         <div>
           <label htmlFor="username-input" className="form-label">
-            Lichess username
-          </label>
+            {copy.OnboardingPage.lichessUsername}</label>
           <input
             id="username-input"
             name="username"
             type="text"
             className="input"
-            placeholder="e.g. DrNykterstein"
+            placeholder={copy.OnboardingPage.eGDrNykterstein}
             autoComplete="username"
             value={input}
             aria-invalid={fieldError !== null}
@@ -117,12 +117,14 @@ export function OnboardingPage() {
           </div>
         )}
 
+        <p className="privacy-note">{copy.privacy}</p>
+
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Starting…' : 'Build my clone'}
+            {submitting ? 'Starting…' : copy.build}
           </button>
-          <Link to="/play" className="btn btn-secondary">
-            Open local board
+          <Link to={routes.play.path} className="text-link">
+            {copy.local}
           </Link>
         </div>
       </form>

@@ -1,16 +1,16 @@
 /* Additional board square palettes applied over Chessground base CSS */
 .board-theme-green cg-board {
-  background-image: repeating-conic-gradient(#769656 0% 25%, #eeeed2 0% 50%) !important;
+  background-image: repeating-conic-gradient(var(--board-green-dark) 0% 25%, var(--board-green-light) 0% 50%) !important;
   background-size: 25% 25% !important;
 }
 
 .board-theme-blue cg-board {
-  background-image: repeating-conic-gradient(#5d8aa8 0% 25%, #dee3e6 0% 50%) !important;
+  background-image: repeating-conic-gradient(var(--board-blue-dark) 0% 25%, var(--board-blue-light) 0% 50%) !important;
   background-size: 25% 25% !important;
 }
 
 .board-theme-ic cg-board {
-  background-image: repeating-conic-gradient(#6e7378 0% 25%, #dcdcdc 0% 50%) !important;
+  background-image: repeating-conic-gradient(var(--board-grey-dark) 0% 25%, var(--board-grey-light) 0% 50%) !important;
   background-size: 25% 25% !important;
 }
 

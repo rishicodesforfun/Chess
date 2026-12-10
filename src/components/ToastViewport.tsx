@@ -1,3 +1,4 @@
+import { copy } from '../content/copy'
 import { useToast } from '../state/ToastContext'
 import { Icon } from './Icon'
 
@@ -14,7 +15,7 @@ export function ToastViewport() {
             className="btn btn-ghost"
             style={{ minHeight: '32px', padding: 'var(--space-1)' }}
             onClick={() => dismissToast(toast.id)}
-            aria-label="Dismiss notification"
+            aria-label={copy.ToastViewport.dismissNotification}
           >
             <Icon name="close" size={16} />
           </button>
