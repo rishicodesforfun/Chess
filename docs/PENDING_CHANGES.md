@@ -1,5 +1,7 @@
 # Pending Changes & Unverified Items (`docs/PENDING_CHANGES.md`)
 
+> Update, 10 December 2026: the browser-verification limitation below is historical. The Mirror redesign now has Chrome screenshots, keyboard/game walkthroughs and axe results in [FRONTEND_VERIFICATION.md](FRONTEND_VERIFICATION.md). Live backend integration and the explicitly listed remaining checks are still unverified; no backend source was changed.
+
 This document records everything that could not be completed or verified during the frontend rebuild, along with why and what is needed next.
 
 ---

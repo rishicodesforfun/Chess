@@ -1,5 +1,7 @@
 # Frontend Design Specification (`docs/FRONTEND_DESIGN.md`)
 
+> The presentation sections below describe the earlier frontend. The approved visual direction is now [DESIGN_DIRECTION.md](DESIGN_DIRECTION.md); implementation, screenshots and remaining limits are recorded in [FRONTEND_VERIFICATION.md](FRONTEND_VERIFICATION.md). Existing state and API contracts remain reference material.
+
 > Product: **Play Yourself** — local-first chess clone & self-analysis app (see [`PLAN.md`](../PLAN.md)).  
 > Scope: Frontend only (`src/`). `/backend` is not touched.
 
