@@ -1,3 +1,4 @@
+import './moveList.css'
 import { copy } from '../../content/copy'
 import { Icon } from '../../components/Icon'
 import type { MoveRecord } from '../../types'
@@ -85,7 +86,10 @@ export function MoveList({ moves, activePly, onSelectPly }: MoveListProps) {
             const blackMove = row.black
             return (
               <li key={row.moveNumber} className="move-row">
-                <span className="move-num tabular-nums">{row.moveNumber}{copy.MoveList.text}</span>
+                <span className="move-num tabular-nums">
+                  {row.moveNumber}
+                  {copy.MoveList.text}
+                </span>
                 <button
                   type="button"
                   className={`move-btn mono${activePly === row.white.ply ? ' is-active' : ''}`}

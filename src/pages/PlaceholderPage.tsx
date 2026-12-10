@@ -7,12 +7,14 @@ export function PlaceholderPage() {
   const route = routeAt(useLocation().pathname)!
   const { goBack } = useOutletContext<{ goBack: () => void }>()
   return (
-    <section className="card placeholder-page">
+    <section className="placeholder-page">
       <span className="tag">{copy.soon}</span>
       <h1>{route.label}</h1>
       <p>{route.description}</p>
       <p className="privacy-note">{copy.planned(route.day)}</p>
-      <button type="button" className="btn btn-primary" onClick={goBack}>{copy.backToPrevious}</button>
+      <button type="button" className="btn btn-primary" onClick={goBack}>
+        {copy.backToPrevious}
+      </button>
     </section>
   )
 }

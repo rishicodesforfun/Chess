@@ -28,8 +28,19 @@ export function ReviewPage() {
       style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}
       aria-label={copy.ReviewPage.gameReview}
     >
+      <div className="page-heading">
+        <p className="section-label">{copy.presentation.lEARNFROMTHELASTGAME}</p>
+        <h1>{copy.presentation.gameReview}</h1>
+      </div>
       <p className="banner banner-info">{copy.reviewNote}</p>
-      {passedMoves.length === 0 && <p>{copy.reviewEmpty}</p>}
+      {passedMoves.length === 0 && (
+        <div>
+          <p>{copy.reviewEmpty}</p>
+          <Link to={routes.play.path} className="btn btn-primary">
+            {copy.presentation.playAGame}
+          </Link>
+        </div>
+      )}
       <div className="review-layout">
         <div style={{ width: '100%' }}>
           <MiniBoard
@@ -42,7 +53,7 @@ export function ReviewPage() {
           className="card"
           style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}
         >
-          <h1 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{copy.ReviewPage.gameReview2}</h1>
+          <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{copy.presentation.moves}</h2>
 
           <MoveList
             moves={passedMoves}
@@ -50,7 +61,7 @@ export function ReviewPage() {
             onSelectPly={(ply) => setViewPly(clampViewPly(ply, passedMoves.length))}
           />
 
-          <Link className="btn btn-primary" to={routes.analysis.path}>
+          <Link className="btn btn-secondary" to={routes.analysis.path}>
             {routes.analysis.label} <span className="tag">{copy.soon}</span>
           </Link>
         </aside>

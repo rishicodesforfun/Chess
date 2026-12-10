@@ -10,5 +10,8 @@
   .review-layout {
     grid-template-columns: 1fr;
   }
+}
 
+.review-layout > * {
+  min-width: 0;
 }

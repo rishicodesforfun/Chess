@@ -1,3 +1,5 @@
+import { useBoardPalette } from '../../components/useBoardPalette'
+import { errorMessage } from '../../content/errors'
 import { Link } from 'react-router-dom'
 import { routes } from '../../config/routes'
 import { copy } from '../../content/copy'
@@ -19,6 +21,7 @@ type DestructiveAction = 'clear_cache' | 'delete_clone' | null
 
 export function SettingsPage() {
   const { settings, updateSettings, resetSettings } = useSettings()
+  const boardPalette = useBoardPalette()
   const { username, selectedVersion } = useActiveUser()
   const { pushToast } = useToast()
 
@@ -38,7 +41,7 @@ export function SettingsPage() {
         pushToast(copy.SettingsPage.deletedClone(selectedVersion), 'success')
       }
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : copy.SettingsPage.actionFailed, 'error')
+      pushToast(errorMessage(err, copy.SettingsPage.actionFailed), 'error')
     } finally {
       setBusy(false)
       setPendingAction(null)
@@ -60,7 +63,7 @@ export function SettingsPage() {
       await importClonePayload(parsed as ExportedClonePayload)
       pushToast(copy.SettingsPage.importedClone(parsed.username, parsed.version), 'success')
     } catch (err) {
-      pushToast(err instanceof Error ? err.message : copy.SettingsPage.couldNotImportCloneFile, 'error')
+      pushToast(errorMessage(err, copy.SettingsPage.couldNotImportCloneFile), 'error')
     }
   }
 
@@ -77,8 +80,9 @@ export function SettingsPage() {
     >
       <h1 style={{ margin: 0 }}>{copy.SettingsPage.settings}</h1>
 
+      <h2>{copy.presentation.appearanceAndBoard}</h2>
       <div
-        className="card"
+        className="tool-section"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -87,7 +91,8 @@ export function SettingsPage() {
       >
         <div>
           <label htmlFor="pref-theme" className="form-label">
-            {copy.SettingsPage.theme}</label>
+            {copy.SettingsPage.theme}
+          </label>
           <select
             id="pref-theme"
             className="select"
@@ -102,13 +107,28 @@ export function SettingsPage() {
 
         <div>
           <label htmlFor="pref-board" className="form-label">
-            {copy.SettingsPage.boardTheme}</label>
+            {copy.SettingsPage.boardTheme}
+          </label>
           <select
             id="pref-board"
             className="select"
-            value={settings.boardTheme}
-            onChange={(e) => updateSettings({ boardTheme: e.target.value as BoardTheme })}
+            value={boardPalette}
+            onChange={(e) => {
+              try {
+                localStorage.setItem(
+                  'playyourself.mirror-board.v1',
+                  String(e.target.value === 'mirror'),
+                )
+              } catch {
+                /* Preferences still update in memory. */
+              }
+              window.dispatchEvent(new Event('boardpalettechange'))
+              updateSettings({
+                boardTheme: e.target.value === 'mirror' ? 'brown' : (e.target.value as BoardTheme),
+              })
+            }}
           >
+            <option value="mirror">{copy.SettingsPage.mirrorStone}</option>
             <option value="brown">{copy.SettingsPage.classicBrown}</option>
             <option value="green">{copy.SettingsPage.tournamentGreen}</option>
             <option value="blue">{copy.SettingsPage.slateBlue}</option>
@@ -118,7 +138,8 @@ export function SettingsPage() {
 
         <div>
           <label htmlFor="pref-pieces" className="form-label">
-            {copy.SettingsPage.pieceStyle}</label>
+            {copy.SettingsPage.pieceStyle}
+          </label>
           <select
             id="pref-pieces"
             className="select"
@@ -132,7 +153,8 @@ export function SettingsPage() {
 
         <div>
           <label htmlFor="pref-anim" className="form-label">
-            {copy.SettingsPage.animationSpeed}</label>
+            {copy.SettingsPage.animationSpeed}
+          </label>
           <select
             id="pref-anim"
             className="select"
@@ -146,12 +168,18 @@ export function SettingsPage() {
         </div>
       </div>
 
+      <h2>{copy.presentation.soundAndInteraction}</h2>
       <div
-        className="card"
+        className="tool-section"
         style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
       >
         <label
-          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minHeight: 36 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+            minHeight: 'var(--control-height-small)',
+          }}
         >
           <input
             type="checkbox"
@@ -162,7 +190,12 @@ export function SettingsPage() {
         </label>
 
         <label
-          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minHeight: 36 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+            minHeight: 'var(--control-height-small)',
+          }}
         >
           <input
             type="checkbox"
@@ -173,7 +206,12 @@ export function SettingsPage() {
         </label>
 
         <label
-          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minHeight: 36 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+            minHeight: 'var(--control-height-small)',
+          }}
         >
           <input
             type="checkbox"
@@ -184,7 +222,12 @@ export function SettingsPage() {
         </label>
 
         <label
-          style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', minHeight: 36 }}
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-3)',
+            minHeight: 'var(--control-height-small)',
+          }}
         >
           <input
             type="checkbox"
@@ -195,22 +238,38 @@ export function SettingsPage() {
         </label>
 
         <div style={{ marginTop: 'var(--space-2)' }}>
-          <button type="button" className="btn btn-secondary" onClick={resetSettings}>
-            {copy.SettingsPage.resetPreferences}</button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              try {
+                localStorage.setItem('playyourself.mirror-board.v1', 'true')
+              } catch {
+                /* Default palette is still available. */
+              }
+              window.dispatchEvent(new Event('boardpalettechange'))
+              resetSettings()
+            }}
+          >
+            {copy.SettingsPage.resetPreferences}
+          </button>
         </div>
       </div>
 
       <div
-        className="card"
+        className="tool-section"
         style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}
       >
-        <h2 style={{ margin: 0, fontSize: 'var(--text-lg)' }}>{copy.SettingsPage.dataManagement}</h2>
+        <h2 id="local-data" style={{ margin: 0, fontSize: 'var(--text-lg)' }}>
+          {copy.SettingsPage.dataManagement}
+        </h2>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
           <Link className="btn btn-secondary" to={routes.export.path}>
             {routes.export.label} <span className="tag">{copy.soon}</span>
           </Link>
-          <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
-            {copy.SettingsPage.importClone}<input
+          <label className="btn btn-secondary file-import" style={{ cursor: 'pointer' }}>
+            {copy.presentation.importVersionMetadata}
+            <input
               type="file"
               accept=".json,application/json"
               className="sr-only"
@@ -223,14 +282,18 @@ export function SettingsPage() {
             disabled={busy}
             onClick={() => setPendingAction('clear_cache')}
           >
-            {copy.SettingsPage.clearCachedGames}</button>
+            {copy.SettingsPage.clearCachedGames}
+          </button>
           <button
             type="button"
             className="btn btn-danger"
             disabled={busy}
             onClick={() => setPendingAction('delete_clone')}
           >
-            {copy.SettingsPage.deleteClone}{selectedVersion}{copy.SettingsPage.text}</button>
+            {copy.SettingsPage.deleteClone}
+            {selectedVersion}
+            {copy.SettingsPage.text}
+          </button>
         </div>
       </div>
 
@@ -246,7 +309,11 @@ export function SettingsPage() {
             ? copy.SettingsPage.thisRemovesLocallyCachedLichessGamesAnd
             : copy.SettingsPage.thisPermanentlyDeletesTheSelectedCloneWeights
         }
-        confirmLabel={pendingAction === 'clear_cache' ? copy.SettingsPage.clearCache : copy.SettingsPage.deleteClone3}
+        confirmLabel={
+          pendingAction === 'clear_cache'
+            ? copy.SettingsPage.clearCache
+            : copy.SettingsPage.deleteClone3
+        }
         destructive
         onConfirm={() => void handleConfirmDestructive()}
         onCancel={() => setPendingAction(null)}

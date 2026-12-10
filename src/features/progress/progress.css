@@ -27,7 +27,7 @@
 .step-item.is-active {
   border-color: var(--accent);
   color: var(--accent);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 .step-item.is-done {
@@ -47,7 +47,8 @@
 .progress-fill {
   height: 100%;
   background: var(--accent);
-  transition: width var(--duration-normal) var(--ease-standard);
+  transform-origin: left;
+  transition: transform var(--duration-normal) var(--ease-standard);
 }
 
 .fact-box {
@@ -67,7 +68,7 @@
 .fact-value {
   margin: var(--space-1) 0 0;
   font-size: var(--text-xl);
-  font-weight: 700;
+  font-weight: var(--weight-bold);
 }
 
 @media (max-width: 600px) {
