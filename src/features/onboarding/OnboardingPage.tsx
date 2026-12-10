@@ -6,10 +6,15 @@ import { ApiError, startCloneJob } from '../../api/client'
 import { useActiveUser } from '../../state/ActiveUserContext'
 import type { SitePlatform } from '../../types'
 import { validateOnboardingForm } from './validation'
+import { m } from 'motion/react'
+import { ExpressiveSurface, mirrorEase } from '../../components/ExpressiveSurface'
+import { useReducedMotion } from '../../components/useReducedMotion'
+import { MirrorHero } from './MirrorHero'
 import './onboarding.css'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
+  const reduced = useReducedMotion()
   const { username: savedUsername, setUsername } = useActiveUser()
 
   const [input, setInput] = useState(savedUsername)
@@ -46,18 +51,13 @@ export function OnboardingPage() {
   }
 
   return (
-    <section className="onboarding-wrap" aria-label={copy.OnboardingPage.onboarding}>
-      <div className="onboarding-pitch">
-        <p className="eyebrow">{copy.OnboardingPage.playYourself}</p>
-        <h1>{copy.headline}</h1>
+    <ExpressiveSurface><section className="landing-page" aria-label={copy.OnboardingPage.onboarding}>
+      <div className="landing-hero">
+      <div className="landing-entry">
+        <p className="eyebrow">A FAMILIAR OPPONENT. A NEW PERSPECTIVE.</p>
+        <m.h1 initial={{ opacity: reduced ? 1 : 0, y: reduced ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0.08 : 0.64, ease: mirrorEase }}>{copy.headline}</m.h1>
         <p className="onboarding-subline">{copy.subline}</p>
-        <h2 className="control-label">{copy.how}</h2>
-        <ol className="how-it-works">
-          {copy.steps.map((step) => <li key={step}>{step}</li>)}
-        </ol>
-      </div>
-
-      <form className="card onboarding-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
+      <form className="onboarding-form" onSubmit={(e) => void handleSubmit(e)} noValidate>
         <div>
           <span className="form-label">{copy.OnboardingPage.chessSite}</span>
           <div className="site-picker" role="radiogroup" aria-label={copy.OnboardingPage.chessSite}>
@@ -117,7 +117,7 @@ export function OnboardingPage() {
           </div>
         )}
 
-        <p className="privacy-note">{copy.privacy}</p>
+
 
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
@@ -128,6 +128,17 @@ export function OnboardingPage() {
           </Link>
         </div>
       </form>
-    </section>
+        <p className="privacy-note">{copy.privacy}</p>
+      </div>
+      <MirrorHero />
+      </div>
+      <section className="landing-how" aria-labelledby="how-title"><p className="section-label">FROM YOUR GAMES TO YOUR GAME</p><h2 id="how-title">{copy.how}</h2><ol>
+        {copy.steps.map((step, index) => <li key={step}><span className="step-number">0{index + 1}</span><h3>{step}</h3><p>{['Bring in your public rated games from Lichess.', 'Your computer learns the moves you tend to make.', 'Meet your habits across the board. Find what to work on next.'][index]}</p></li>)}
+      </ol></section>
+      <section className="landing-preview" aria-labelledby="preview-title"><div><p className="section-label">WHAT YOU WILL SEE</p><h2 id="preview-title">Know the player<br />on the other side.</h2><p>Look beyond the result. See which openings cost you games and which mistakes keep returning.</p><span className="tag">Sample data ? layout preview</span></div>
+        <div className="sample-insight"><span className="section-label">YOUR OPENING HABITS</span><strong>Find your<br />turning points.</strong><div className="sample-bars" aria-hidden="true"><i /><i /><i /><i /><i /></div><p>Your own opening loss rates will appear here after import.</p><span>Opening ? Insight ? Next move</span></div>
+      </section>
+      <footer className="landing-footer"><Link to={routes.about.path}>About &amp; licence</Link><span>Local by design. Open by choice.</span><span>GPL-3.0</span></footer>
+    </section></ExpressiveSurface>
   )
 }
