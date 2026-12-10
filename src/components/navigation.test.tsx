@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ActiveUserProvider } from '../state/ActiveUserContext'
 import { SettingsProvider } from '../state/SettingsContext'
@@ -14,8 +14,8 @@ function open(entries: string[]) {
     <SettingsProvider><ToastProvider><ActiveUserProvider>
       <MemoryRouter initialEntries={entries} initialIndex={entries.length - 1}>
         <Routes><Route element={<AppShell />}>
-          <Route path="/" element={<h1>Landing content</h1>} />
-          <Route path="/play" element={<h1>Play content</h1>} />
+          <Route path="/" element={<><h1>Landing content</h1><Link to="/play">Play</Link></>} />
+          <Route path="/play" element={<><h1>Play content</h1><Link to="/stats">Stats</Link></>} />
           <Route path="/stats" element={<h1>Stats content</h1>} />
         </Route></Routes>
       </MemoryRouter>

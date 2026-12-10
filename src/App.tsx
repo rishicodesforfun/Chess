@@ -63,16 +63,20 @@ export function App() {
                     <Route path={routes.review.path} element={<ReviewPage />} />
                     <Route path={routes.settings.path} element={<SettingsPage />} />
                     <Route path={routes.about.path} element={<AboutPage />} />
-                    {routeList.filter((route) => route.status === 'placeholder').map((route) => (
-                      <Route key={route.path} path={route.path} element={<PlaceholderPage />} />
-                    ))}
-                    {[routes.facts, routes.openings, routes.losses, routes.blunders].map((route) => (
-                      <Route key={route.path} path={route.path} element={<StatsPage />} />
-                    ))}
-                    {[routes.past, routes.update].map((route) => (
+                    {routeList
+                      .filter((route) => route.status === 'placeholder')
+                      .map((route) => (
+                        <Route key={route.path} path={route.path} element={<PlaceholderPage />} />
+                      ))}
+                    {[routes.facts, routes.openings, routes.losses, routes.blunders].map(
+                      (route) => (
+                        <Route key={route.path} path={route.path} element={<StatsPage />} />
+                      ),
+                    )}
+                    {[routes.past, routes.update, routes.compare].map((route) => (
                       <Route key={route.path} path={route.path} element={<VersionsPage />} />
                     ))}
-                    <Route path="*" element={<NotFoundPage />} />
+                    <Route path={routes.notFound.path} element={<NotFoundPage />} />
                   </Route>
                 </Routes>
               </Suspense>
